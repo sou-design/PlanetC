@@ -2,8 +2,8 @@ as yet unclassified
 assignRole: aRoleName toPlayerNamed: aPlayerName
 	| player role |
 	game phase = 'lobby' ifFalse: [ ^ 'notInLobby' ].
-	player := self clients
-		detect: [ :c | c name = aPlayerName and: [ c role ~= PCGameMasterRole ] ]
+	player := self players
+		detect: [ :c | c name = aPlayerName ]
 		ifNone: [ ^ 'unknownPlayer' ].
 	aRoleName isEmpty
 		ifTrue: [ player role: CMGameNoRole ]

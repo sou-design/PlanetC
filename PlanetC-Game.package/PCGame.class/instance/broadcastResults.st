@@ -3,7 +3,7 @@ broadcastResults
 	| results |
 	results := self resultsMessage.
 	server clients do: [ :client |
-		[ client role = PCGameMasterRole ifTrue: [ client sendMessage: results ].
+		[ (client role = PCGameMasterRole or: [ server isProjection: client ]) ifTrue: [ client sendMessage: results ].
 		client role = PCHouseHoldRole ifTrue: [
 			| gains |
 			gains := (server agentFor: client) gains.

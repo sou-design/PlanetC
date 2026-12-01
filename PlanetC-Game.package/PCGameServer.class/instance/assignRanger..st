@@ -1,5 +1,5 @@
 as yet unclassified
 assignRanger: aPlayer
-	(self clients reject: [ :c | c role = PCGameMasterRole ])
+	self players
 		do: [ :c | c role: PCHouseHoldRole ].
 	aPlayer role: PCRangerRole

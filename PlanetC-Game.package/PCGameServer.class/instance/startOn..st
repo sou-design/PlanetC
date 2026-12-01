@@ -24,6 +24,10 @@ startOn: aPortNumber
 		response entity: (ZnEntity html: (self class web: 'gm.html')).
 		response headers at: 'Cache-Control' put: 'no-store'.
 		response ].
+	dispatcher map: '/projection' to: [ :request :response |
+		response entity: (ZnEntity html: (self class web: 'gm.html')).
+		response headers at: 'Cache-Control' put: 'no-store'.
+		response ].
 	dispatcher map: '/gm.css' to: [ :request :response |
 		response entity: (ZnEntity with: (self class web: 'gm.css') type: (ZnMimeType fromString: 'text/css')).
 		response headers at: 'Cache-Control' put: 'no-store'.

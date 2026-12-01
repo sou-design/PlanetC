@@ -3,6 +3,7 @@ handleData: aDictionary forClient: aClient
 	| type |
 	[ type := aDictionary at: 'type' ifAbsent: [ ^ self ].
 	type = 'ping' ifTrue: [ ^ aClient sendPongMessage ].
+	type = 'projectionLogin' ifTrue: [ ^ self acceptProjection: aClient ].
 	(type beginsWith: 'gm') ifTrue: [ ^ self handleGameMasterRequest: aDictionary from: aClient ].
 	type = 'move' ifTrue: [
 		game phase = 'householdsTurn' ifFalse: [ ^ self ].

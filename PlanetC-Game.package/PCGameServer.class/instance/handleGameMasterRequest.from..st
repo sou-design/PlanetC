@@ -12,8 +12,9 @@ handleGameMasterRequest: aDictionary from: aClient
 			at: 'port' put: self portNumber;
 			yourself) ].
 
-	(aClient role = PCGameMasterRole and: [ aClient name = '[GM]' ]) ifFalse: [ ^ self ].
-	players := self clients reject: [ :c | c role = PCGameMasterRole ].
+	((self isProjection: aClient) and: [ #( 'gmPlayers' 'gmGrid' ) includes: type ])
+		ifFalse: [ (aClient role = PCGameMasterRole and: [ aClient name = '[GM]' ]) ifFalse: [ ^ self ] ].
+	players := self players.
 	canStart := self canStart.
 	reply := Dictionary new at: 'type' put: type; yourself.
 	answer := [ :result | aClient sendMessage: (reply at: 'result' put: result; yourself) ].
