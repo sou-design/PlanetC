@@ -20,6 +20,7 @@ const joinAddressLabel = byId("joinAddressLabel");
 const startBtn = byId("startBtn");
 const startHint = byId("startHint");
 
+const PROJECTION = location.pathname === "/projection";
 const PLAYERS_REFRESH_MS = 2000;
 let gmOrg = "";
 let gmBusiness = "";
@@ -57,7 +58,7 @@ function showDashboard() {
   identityEl.textContent = [gmOrg, gmBusiness, gmAudience].filter(Boolean).join(" \u00b7 ");
   loginEl.classList.add("hidden");
   dashboardEl.classList.remove("hidden");
-  document.title = "Game Master - " + gmOrg;
+  document.title = PROJECTION ? "Planet C" : "Game Master - " + gmOrg;
   renderPlayers([]);
   updateStartButton([]);
   if (!joinUrlEdited) showJoinUrl(guessJoinUrl(null, null));
@@ -865,6 +866,12 @@ const handlers = {
   protection(m) { applyProtection(m.values); },
   harvesters(m) { applyHarvesters(m.values); },
   birds(m) { applyBirds(m.values); },
+  showBirds(m) {
+    showBirds = m.show;
+    birdsBtn.setAttribute("aria-pressed", String(showBirds));
+    birdsBtn.textContent = showBirds ? "Hide birds" : "Show birds";
+    applyBirds();
+  },
   gmMoves(m) { renderMoves(m.households || []); },
   gmMove(m) {
     if (m.result !== "ok") showAlert("Harvesters can only be changed after the households turn, before the round is resolved.");
@@ -872,6 +879,7 @@ const handlers = {
   replaced() { handlers.gmReplaced(); },
   rejected() {
     stopped = true;
+    if (PROJECTION) return setConnection("offline", "The projection is already open in another browser.");
     showLogin("A game master is already connected on another device or tab. Ask them to sign out or close their page, then click Continue again.");
   }
 };
@@ -888,6 +896,11 @@ function connect() {
 
   socket.addEventListener("open", () => {
 
+    if (PROJECTION) {
+      socket.send(JSON.stringify({ type: "bonjour", name: "[Projection]", token: gmToken }));
+      socket.send(JSON.stringify({ type: "projectionLogin" }));
+      return;
+    }
     socket.send(JSON.stringify({ type: "bonjour", name: "[GM]", token: gmToken, gameMaster: true }));
     socket.send(JSON.stringify({ type: "gmLogin" }));
   });
@@ -958,7 +971,10 @@ byId("gmSignOut").addEventListener("click", () => {
 orgInput.value = load(sessionStorage, "cm.gm.org");
 businessInput.value = load(sessionStorage, "cm.gm.business");
 audienceInput.value = load(sessionStorage, "cm.gm.audience");
-if (orgInput.value && businessInput.value && audienceInput.value) {
+if (PROJECTION) {
+  document.body.classList.add("projection");
+  showDashboard();
+} else if (orgInput.value && businessInput.value && audienceInput.value) {
   gmOrg = orgInput.value;
   gmBusiness = businessInput.value;
   gmAudience = audienceInput.value;
