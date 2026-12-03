@@ -1,3 +1,3 @@
 projection
 isProjection: aClient
-	^ aClient name = '[Projection]'
+	^ self projection isProjection: aClient

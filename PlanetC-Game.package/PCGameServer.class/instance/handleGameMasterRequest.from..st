@@ -4,7 +4,7 @@ handleGameMasterRequest: aDictionary from: aClient
 	type := aDictionary at: 'type'.
 
 	type = 'gmLogin' ifTrue: [
-		aClient name = '[GM]' ifFalse: [ ^ self ].
+		aClient name = '[GM]' ifFalse: [ ^ self acceptProjection: aClient ].
 		aClient role: PCGameMasterRole.
 		^ aClient sendMessage: (Dictionary new
 			at: 'type' put: 'gmAccepted';
