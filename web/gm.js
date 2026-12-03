@@ -174,16 +174,8 @@ joinAddressSelect.addEventListener("change", () => {
 });
 
 function showJoinUrl(url) {
-  joinUrlText.textContent = url;
+  CormasJoin.show(joinQr, joinUrlText, url);
   if (document.activeElement !== joinUrlInput) joinUrlInput.value = url;
-  try {
-    const qr = qrcode(0, "M");
-    qr.addData(url);
-    qr.make();
-    joinQr.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-  } catch (e) {
-    joinQr.textContent = "Could not draw the QR code.";
-  }
   let host = "";
   try { host = new URL(url).hostname; } catch (e) {}
   const local = isLoopback(host);
@@ -896,11 +888,6 @@ function connect() {
 
   socket.addEventListener("open", () => {
 
-    if (PROJECTION) {
-      socket.send(JSON.stringify({ type: "bonjour", name: "[Projection]", token: gmToken }));
-      socket.send(JSON.stringify({ type: "projectionLogin" }));
-      return;
-    }
     socket.send(JSON.stringify({ type: "bonjour", name: "[GM]", token: gmToken, gameMaster: true }));
     socket.send(JSON.stringify({ type: "gmLogin" }));
   });
