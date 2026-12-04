@@ -8,6 +8,7 @@ startSecondSession
 	householdsWithMove := Set new.
 	server assignAgents.
 	session := 2.
+	recorder newSession.
 	phase := 'ready'.
 	server broadcast: (Dictionary new
 		at: 'type' put: 'sessionStarted';
