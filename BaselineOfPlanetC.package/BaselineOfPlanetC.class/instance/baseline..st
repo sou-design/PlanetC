@@ -6,7 +6,7 @@ baseline: spec
 			baseline: 'Cormas'
 			with: [ spec repository: 'github://cormas/cormas' ];
 			baseline: 'CormasGameServer'
-			with: [ spec repository: 'github://cormas/cormas-game-server:main' ].
+			with: [ spec repository: 'github://cormas/cormas-game-server:v0.1.0' ].
 
 		spec
 			package: 'PlanetC-Model'
