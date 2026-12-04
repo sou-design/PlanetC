@@ -5,5 +5,5 @@ saveFamilyStocks: round of: aGame
 			self row: {
 				'round_id' -> round.
 				'family' -> f.
-				'stock' -> family gains sum } ])
+				'stock' -> family stock } ])
 		to: 'family_stocks'
