@@ -12,6 +12,7 @@ broadcastResults
 				at: 'round' put: gains size;
 				at: 'gain' put: (gains ifEmpty: [ 0 ] ifNotEmpty: [ :g | g last ]);
 				at: 'total' put: (gains inject: 0 into: [ :sum :each | sum + each ]);
+				at: 'stock' put: (server agentFor: client) stock;
 				at: 'harvesters' put: (self harvesterResultsFor: (server agentFor: client));
 				yourself).
 			client sendMessage: results ] ]

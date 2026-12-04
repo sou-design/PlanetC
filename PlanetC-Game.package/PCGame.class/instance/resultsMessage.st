@@ -12,6 +12,7 @@ resultsMessage
 				at: 'name' put: (server nameFor: household);
 				at: 'gains' put: gains asArray;
 				at: 'total' put: household totalGain;
+				at: 'stock' put: household stock;
 				at: 'harvesters' put: (self harvesterResultsFor: household);
 				yourself ]);
 		at: 'ranger' put: rangerRounds asArray;

@@ -57,6 +57,7 @@ stateFor: aClient
 				at: 'round' put: gains size;
 				at: 'gain' put: gains last;
 				at: 'total' put: (gains inject: 0 into: [ :sum :each | sum + each ]);
+				at: 'stock' put: household stock;
 				at: 'harvesters' put: (self harvesterResultsFor: household);
 				yourself) ] ].
 	^ state
