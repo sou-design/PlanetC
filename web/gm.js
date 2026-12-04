@@ -304,7 +304,7 @@ function renderResults(families, rounds) {
 
   resultsTable.innerHTML = "";
   const head = resultsTable.createTHead().insertRow();
-  ["#", "Family"].concat(Array.from({ length: played }, (_, i) => "Round " + (i + 1)), ["Total"])
+  ["#", "Family"].concat(Array.from({ length: played }, (_, i) => "Round " + (i + 1)), ["Total", "Stock"])
     .forEach(label => {
       const th = document.createElement("th");
       th.textContent = label;
@@ -315,17 +315,17 @@ function renderResults(families, rounds) {
     const row = body.insertRow();
     if (family.total === best && best > 0) row.className = "leader";
     const cells = [index + 1, family.name]
-      .concat(Array.from({ length: played }, (_, i) => (family.gains || [])[i] ?? "-"), [family.total]);
+      .concat(Array.from({ length: played }, (_, i) => (family.gains || [])[i] ?? "-"), [family.total, family.stock]);
     cells.forEach((value, i) => {
       const td = row.insertCell();
       td.textContent = value;
-      if (i === cells.length - 1) td.className = "total";
+      if (i >= cells.length - 2) td.className = "total";
     });
     (family.harvesters || []).forEach(h => {
       const member = body.insertRow();
       member.className = "member";
       ["", h.name]
-        .concat(Array.from({ length: played }, (_, i) => (h.gains || [])[i] ?? "-"), [h.total])
+        .concat(Array.from({ length: played }, (_, i) => (h.gains || [])[i] ?? "-"), [h.total, ""])
         .forEach(value => { member.insertCell().textContent = value; });
     });
   });

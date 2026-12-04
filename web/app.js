@@ -24,7 +24,7 @@ gameEl.innerHTML = `
   <p class="status" id="countdownLine"></p>
   <div id="resultCard" class="hidden">
     <p id="resultGain"></p>
-    <p id="resultTotal"></p>
+    <p id="resultStock"></p>
     <div id="memberScroll" class="hidden"><table id="memberTable"></table></div>
   </div>
   <div id="finalResults" class="hidden"></div>
@@ -51,7 +51,7 @@ const pickerList = byId("pickerList");
 const pickerDone = byId("pickerDone");
 const resultCard = byId("resultCard");
 const resultGain = byId("resultGain");
-const resultTotal = byId("resultTotal");
+const resultStock = byId("resultStock");
 const memberScroll = byId("memberScroll");
 const memberTable = byId("memberTable");
 const finalResults = byId("finalResults");
@@ -517,9 +517,8 @@ const handlers = {
     pauseTurns("Round " + m.round + ": biomass regeneration", "Look at the new biomass on the grid. Waiting for the game master...");
   },
   roundResult(m) {
-
     resultGain.textContent = "Round " + m.round + ": your family harvested " + m.gain;
-    resultTotal.textContent = "Total since the start: " + m.total;
+    resultStock.textContent = "Your stock: " + m.stock;
     renderMemberTable(m.harvesters || [], m.round);
     resultCard.classList.remove("hidden");
   },
@@ -596,10 +595,10 @@ const handlers = {
 
     finalResults.replaceChildren(
       heading("Households"),
-      makeTable(["Family", ...roundLabels, "Total"],
+      makeTable(["Family", ...roundLabels, "Total", "Stock"],
         families.flatMap(f => [
-          { className: "family-row", cells: [f.name, ...f.gains, f.total] },
-          ...(f.harvesters || []).map(h => ({ className: "member-row", cells: [h.name, ...h.gains, h.total] }))
+          { className: "family-row", cells: [f.name, ...f.gains, f.total, f.stock] },
+          ...(f.harvesters || []).map(h => ({ className: "member-row", cells: [h.name, ...h.gains, h.total, ""] }))
         ])),
       heading("Ranger"),
       makeTable(["Round", "Protected zones", "Newborn birds"],
