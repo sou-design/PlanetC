@@ -118,12 +118,11 @@ PCGameServer >> handleData: aDictionary forClient: aClient [
 	type = 'ping' ifTrue: [ ^ aClient sendPongMessage ].
 	type = 'projectionLogin' ifTrue: [ ^ self acceptProjection: aClient ].
 	(type beginsWith: 'gm') ifTrue: [ ^ self handleGameMasterRequest: aDictionary from: aClient ].
-	type = 'move' ifTrue: [
-		game phase = 'householdsTurn' ifFalse: [ ^ self ].
-		^ game move: (aDictionary at: 'harvesterCells') for: (self agentFor: aClient) ].
-	type = 'protect' ifTrue: [ ^ game protect: (aDictionary at: 'cells') ] ]
+	type = 'move' ifTrue: [ ^ game submit: (aDictionary at: 'harvesterCells') from: aClient ].
+	type = 'protect' ifTrue: [ ^ game submit: (aDictionary at: 'cells') from: aClient ] ]
 		on: Error
 		do: [ :e | self log: 'Bad message from ', aClient name, ': ', e messageText ]
+
 ]
 
 { #category : 'as yet unclassified' }
