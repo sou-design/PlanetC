@@ -10,6 +10,15 @@ Class {
 	#package : 'PlanetC-Model'
 }
 
+{ #category : 'accessing' }
+PCHarvester >> aspectDefault: look [
+	<aspect>
+	look
+		image: household tile;
+		size: 0.3
+
+]
+
 { #category : 'enumerating' }
 PCHarvester >> collect: amount [ 
 	collectedBiomass := collectedBiomass + amount
@@ -44,18 +53,6 @@ PCHarvester >> initialize [
 	super initialize.
 	collectedBiomass := 0.
 	gains := OrderedCollection new
-]
-
-{ #category : 'accessing' }
-PCHarvester >> pov [ 
-	<pov>
-	^ CMPointOfView new
-		tile: (household isNil 
-			ifFalse: [ household tile ]);
-		size: 0.3;
-		yourself
-
-
 ]
 
 { #category : 'accessing' }

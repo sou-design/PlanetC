@@ -19,6 +19,21 @@ PCCell >> applyPendingHarvest [
 		biomassToApply := -1 ]
 ]
 
+{ #category : 'accessing' }
+PCCell >> aspectDefault: look [
+	<aspect>
+	| colors |
+	colors := {
+		CMColor white.
+		CMColor fromHexString: '00FF00'.
+		CMColor fromHexString: '00CC00'.
+		CMColor fromHexString: '006400' }.
+	look
+		color: (colors at: biomassLevel + 1);
+		borderColor: (isProtected ifTrue: [ CMColor red ] ifFalse: [ CMColor gray ]);
+		borderThickness: (isProtected ifTrue: [ 0.02 ] ifFalse: [ 0.01 ])
+]
+
 { #category : 'as yet unclassified' }
 PCCell >> biomassAfterHarvest [
 	^ biomassToApply >= 0

@@ -6,18 +6,17 @@ Class {
 }
 
 { #category : 'accessing' }
-PCRanger >> initialize [
-	super initialize.
+PCRanger >> aspectDefault: look [
+	<aspect>
+	look
+		color: CMColor black;
+		shape: #square;
+		size: 0.8
 ]
 
 { #category : 'accessing' }
-PCRanger >> pov [
-	<pov> 
-	|color|
-	color := CMColor black.
-	^ CMPointOfView 
-		color: color
-		shape: #square size: 0.8
+PCRanger >> initialize [
+	super initialize.
 ]
 
 { #category : 'as yet unclassified' }
