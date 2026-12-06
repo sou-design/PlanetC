@@ -4,9 +4,9 @@ baseline: spec
 	spec for: #common do: [
 		spec
 			baseline: 'Cormas'
-			with: [ spec repository: 'github://cormas/cormas' ];
+			with: [ spec repository: 'github://cormas/cormas:8c2602780b232cea1f761953b538d03be991c2fc' ];
 			baseline: 'CormasGameServer'
-			with: [ spec repository: 'github://cormas/cormas-game-server:main' ].
+			with: [ spec repository: 'github://cormas/cormas-game-server:dev' ].
 
 		spec
 			package: 'PlanetC-Model'
