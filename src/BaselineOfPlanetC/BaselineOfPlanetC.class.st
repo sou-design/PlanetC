@@ -5,8 +5,8 @@ Class {
 	#package : 'BaselineOfPlanetC'
 }
 
-{ #category : 'as yet unclassified' }
-BaselineOfPlanetC >> baseline: spec
+{ #category : 'baselines' }
+BaselineOfPlanetC >> baseline: spec [
 	<baseline>
 	spec for: #common do: [
 		spec
