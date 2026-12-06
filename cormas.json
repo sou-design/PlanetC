@@ -1,0 +1,5 @@
+{
+	"baseline" : "PlanetC",
+	"summary": "Cormas implementation of the Planet C game",
+	"cormas" : "1.0-dev"
+}
