@@ -320,9 +320,9 @@ PCGameServer >> startOn: aPortNumber [
 		response headers at: 'Cache-Control' put: 'no-store'.
 		response ].
 	dispatcher map: '/icons/bird.png' to: [ :request :response |
-		response entity: (ZnEntity with: PCTiles birdIconData base64Decoded type: (ZnMimeType fromString: 'image/png')) ].
+		response entity: (ZnEntity with: (PCModel folder / 'images' / 'bird.png') binaryContents type: (ZnMimeType fromString: 'image/png')) ].
 	dispatcher map: '/icons/poussin.png' to: [ :request :response |
-		response entity: (ZnEntity with: PCTiles poussinIconData base64Decoded type: (ZnMimeType fromString: 'image/png')) ].
+		response entity: (ZnEntity with: (PCModel folder / 'images' / 'poussin.png') binaryContents type: (ZnMimeType fromString: 'image/png')) ].
 
 	server := self startZincFrom: aPortNumber.
 	self log: 'Started a server at localhost:' , server port printString.
