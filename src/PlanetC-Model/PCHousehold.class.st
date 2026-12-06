@@ -62,6 +62,11 @@ PCHousehold >> resetHarvest [
 ]
 
 { #category : 'accessing' }
+PCHousehold >> stock [
+	^ self totalGain - (gains size * children size)
+]
+
+{ #category : 'accessing' }
 PCHousehold >> tile [
 
 	^ tile

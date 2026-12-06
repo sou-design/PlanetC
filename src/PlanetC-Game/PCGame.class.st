@@ -124,6 +124,7 @@ PCGame >> broadcastResults [
 				at: 'round' put: gains size;
 				at: 'gain' put: (gains ifEmpty: [ 0 ] ifNotEmpty: [ :g | g last ]);
 				at: 'total' put: (gains inject: 0 into: [ :sum :each | sum + each ]);
+				at: 'stock' put: (server agentFor: client) stock;
 				at: 'harvesters' put: (self harvesterResultsFor: (server agentFor: client));
 				yourself).
 			client sendMessage: results ] ]
@@ -354,6 +355,7 @@ PCGame >> resultsMessage [
 				at: 'name' put: (server nameFor: household);
 				at: 'gains' put: gains asArray;
 				at: 'total' put: household totalGain;
+				at: 'stock' put: household stock;
 				at: 'harvesters' put: (self harvesterResultsFor: household);
 				yourself ]);
 		at: 'ranger' put: rangerRounds asArray;
@@ -467,6 +469,7 @@ PCGame >> startSecondSession [
 	householdsWithMove := Set new.
 	server assignAgents.
 	session := 2.
+	recorder newSession.
 	phase := 'ready'.
 	server broadcast: (Dictionary new
 		at: 'type' put: 'sessionStarted';
@@ -537,6 +540,7 @@ PCGame >> stateFor: aClient [
 				at: 'round' put: gains size;
 				at: 'gain' put: gains last;
 				at: 'total' put: (gains inject: 0 into: [ :sum :each | sum + each ]);
+				at: 'stock' put: household stock;
 				at: 'harvesters' put: (self harvesterResultsFor: household);
 				yourself) ] ].
 	^ state

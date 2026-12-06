@@ -34,6 +34,11 @@ PCDataCollector >> initialize [
 	sessionId := UUID new asString first: 8.
 ]
 
+{ #category : 'instance creation' }
+PCDataCollector >> newSession [
+	sessionId := UUID new asString first: 8
+]
+
 { #category : 'accessing' }
 PCDataCollector >> row: associations [
 	^ ({ 'game_id' -> gameId. 'session_id' -> sessionId } , associations) asOrderedDictionary
