@@ -89,11 +89,6 @@ PCGameServer >> capacityOf: aRole [
 		ifFalse: [20]
 ]
 
-{ #category : 'as yet unclassified' }
-PCGameServer >> clientRegistered: aClient [
-	game catchUp: aClient
-]
-
 { #category : 'accessing' }
 PCGameServer >> game [
 
@@ -221,56 +216,13 @@ PCGameServer >> isProjection: aClient [
 ]
 
 { #category : 'as yet unclassified' }
-PCGameServer >> localNetworkAddresses [
-	| file command output addresses rank |
-	file := FileLocator temp / 'cormas-ipconfig.txt'.
-	command := OSPlatform current isWindows
-		ifTrue: [ 'ipconfig > "' , file fullName , '"' ]
-		ifFalse: [ '(ip -4 -o addr || /sbin/ifconfig) > "' , file fullName , '" 2>/dev/null' ].
-	output := [
-		LibC runCommand: command.
-		file exists
-			ifTrue: [ file binaryReadStreamDo: [ :stream | stream upToEnd asString ] ]
-			ifFalse: [ '' ] ]
-		on: Error
-		do: [ :e | self log: 'Could not read the network configuration: ' , e printString. '' ].
-	file ensureDelete.
-
-	addresses := OrderedCollection new.
-	output lines do: [ :line |
-		| marker found |
-		marker := #( 'IPv4' 'inet ' ) detect: [ :each | line includesSubstring: each ] ifNone: [ nil ].
-		marker ifNotNil: [
-			found := (line copyFrom: (line findString: marker) + marker size to: line size)
-				allRegexMatches: '\d+\.\d+\.\d+\.\d+'.
-			found ifNotEmpty: [ addresses addIfNotPresent: found first ] ] ].
-	addresses := addresses reject: [ :each | (each beginsWith: '127.') or: [ each beginsWith: '169.254.' ] ].
-
-	rank := [ :ip |
-		(ip beginsWith: '192.168.') ifTrue: [ 1 ] ifFalse: [
-		(ip beginsWith: '10.') ifTrue: [ 2 ] ifFalse: [
-		(ip beginsWith: '172.') ifTrue: [ 3 ] ifFalse: [ 4 ] ] ] ].
-	^ (addresses asSortedCollection: [ :a :b | (rank value: a) <= (rank value: b) ]) asArray
-]
-
-{ #category : 'as yet unclassified' }
 PCGameServer >> nameFor: anAgent [
 	^ agents keyAtValue: anAgent ifAbsent: [ '' ]
-]
-
-{ #category : 'accessing' }
-PCGameServer >> players [
-	^ self clients reject: [ :c | c role = PCGameMasterRole or: [ self isProjection: c ] ]
 ]
 
 { #category : 'as yet unclassified' }
 PCGameServer >> playersOf: aRole [
 	^ self clients select: [ :c | c role = aRole ]
-]
-
-{ #category : 'as yet unclassified' }
-PCGameServer >> publishState [
-	(mutex critical: [ self clients copy ]) do: [ :client | game catchUp: client ]
 ]
 
 { #category : 'as yet unclassified' }
