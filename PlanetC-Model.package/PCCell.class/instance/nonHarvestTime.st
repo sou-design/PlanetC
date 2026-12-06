@@ -1,4 +1,0 @@
-accessing
-nonHarvestTime
-
-	^ nonHarvestTime

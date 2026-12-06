@@ -1,4 +1,0 @@
-accessing
-isProtected
-
-	^ isProtected

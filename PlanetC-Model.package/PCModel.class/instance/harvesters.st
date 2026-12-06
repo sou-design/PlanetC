@@ -1,3 +1,0 @@
-initialization
-harvesters 
-	^ self @@ PCHarvester

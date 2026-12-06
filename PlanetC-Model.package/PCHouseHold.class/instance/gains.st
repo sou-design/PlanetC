@@ -1,3 +1,0 @@
-initialization
-gains
-	^ gains

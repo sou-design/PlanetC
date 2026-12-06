@@ -1,3 +1,0 @@
-*PlanetC-Game
-gameClass
-   	^ PCGame

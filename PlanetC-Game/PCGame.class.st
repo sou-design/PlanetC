@@ -1,0 +1,543 @@
+Class {
+	#name : 'PCGame',
+	#superclass : 'CMGame',
+	#instVars : [
+		'phase',
+		'runnerPresenter',
+		'recorder',
+		'rangerRounds',
+		'householdsWithMove',
+		'turnEndsAt',
+		'finished',
+		'session'
+	],
+	#category : 'PlanetC-Game',
+	#package : 'PlanetC-Game'
+}
+
+{ #category : 'initialization' }
+PCGame >> allRequiredActionsSubmitted [
+	| players |
+	players := server householdClients select: [ :c | c isConnected ].
+	^ players notEmpty and: [
+		players allSatisfy: [ :c | householdsWithMove includes: (server agentFor: c) ] ]
+]
+
+{ #category : 'game flow' }
+PCGame >> beginNextRound [
+	self cormasModel updateEnvironment.
+	server broadcast: (Dictionary new
+		at: 'type' put: 'round';
+		at: 'round' put: self cormasModel currentStep;
+		at: 'maxRounds' put: self cormasModel maxSteps;
+		yourself).
+	self broadcastState
+]
+
+{ #category : 'broadcast' }
+PCGame >> broadcastBiomass [
+	server broadcast: (Dictionary new
+		at: 'type' put: 'biomass';
+		at: 'values' put: (self cormasModel cells collect: #biomassLevel) asArray;
+		yourself)
+]
+
+{ #category : 'broadcast' }
+PCGame >> broadcastBirds [
+	| message |
+	message := Dictionary new
+		at: 'type' put: 'birds';
+		at: 'values' put: (self cormasModel cells collect: [ :c |
+			Dictionary new
+				at: 'adults' put: ((c occupantsOfClass: PCBird) count: [ :b | b state = #adult ]);
+				at: 'newborns' put: ((c occupantsOfClass: PCBird) count: [ :b | b state = #newborn ]);
+				yourself ]) asArray;
+		yourself.
+	server broadcast: message
+]
+
+{ #category : 'broadcast' }
+PCGame >> broadcastHarvesters [
+	| message |
+	message := Dictionary new
+		at: 'type' put: 'harvesters';
+		at: 'values' put: (self cormasModel cells collect: [ :c |
+			| counts |
+			counts := Dictionary new.
+			(c occupantsOfClass: PCHarvester) do: [ :h |
+				| key |
+				key := server nameFor: h household.
+				counts at: key put: (counts at: key ifAbsent: [ 0 ]) + 1 ].
+			counts associations collect: [ :assoc |
+				Dictionary new
+					at: 'household' put: assoc key;
+					at: 'count' put: assoc value;
+					yourself ] ]) asArray;
+		yourself.
+	(phase = 'householdsTurn' or: [ phase = 'householdsDone' ])
+		ifTrue: [ server householdClients do: [ :c |
+			c sendMessage: (Dictionary new
+				at: 'type' put: 'harvesters';
+				at: 'values' put: ((message at: 'values') collect: [ :entries |
+					entries select: [ :e | (e at: 'household') = c name ] ]);
+				yourself) ] ]
+		ifFalse: [ server broadcast: message ]
+]
+
+{ #category : 'broadcast' }
+PCGame >> broadcastMoves [
+	| model message |
+	model := self cormasModel.
+	message := Dictionary new
+		at: 'type' put: 'gmMoves';
+		at: 'households' put: (model households asArray withIndexCollect: [ :household :index |
+			Dictionary new
+				at: 'index' put: index;
+				at: 'name' put: (server nameFor: household);
+				at: 'cells' put: (household children asArray collect: [ :harvester |
+					harvester cell ifNotNil: [ :cell | model cells indexOf: cell ] ]);
+				yourself ]);
+		yourself.
+	(server clients select: [ :c | c role = PCGameMasterRole ])
+		do: [ :c | c sendMessage: message ]
+]
+
+{ #category : 'broadcast' }
+PCGame >> broadcastProtection [
+	server broadcast: (Dictionary new
+		at: 'type' put: 'protection';
+		at: 'values' put: (self cormasModel cells collect: #isProtected) asArray;
+		yourself)
+]
+
+{ #category : 'results' }
+PCGame >> broadcastResults [
+	| results |
+	results := self resultsMessage.
+	server clients do: [ :client |
+		[ (client role = PCGameMasterRole or: [ server isProjection: client ]) ifTrue: [ client sendMessage: results ].
+		client role = PCHouseHoldRole ifTrue: [
+			| gains |
+			gains := (server agentFor: client) gains.
+			client sendMessage: (Dictionary new
+				at: 'type' put: 'roundResult';
+				at: 'round' put: gains size;
+				at: 'gain' put: (gains ifEmpty: [ 0 ] ifNotEmpty: [ :g | g last ]);
+				at: 'total' put: (gains inject: 0 into: [ :sum :each | sum + each ]);
+				at: 'harvesters' put: (self harvesterResultsFor: (server agentFor: client));
+				yourself).
+			client sendMessage: results ] ]
+			on: Error
+			do: [ :e | Transcript showCr: 'Could not send results to ', client name printString, ': ', e messageText ] ]
+]
+
+{ #category : 'broadcast' }
+PCGame >> broadcastState [
+
+	self broadcastBiomass.
+	self broadcastBirds.
+	self broadcastProtection.
+	self broadcastHarvesters.
+	server publishState.
+	self refreshCormasUI
+]
+
+{ #category : 'testing' }
+PCGame >> canStart [
+	^ server canStart
+]
+
+{ #category : 'game flow' }
+PCGame >> catchUp: aClient [
+	(phase = 'lobby'
+		or: [ aClient hasRole not
+		or: [ aClient role = PCGameMasterRole
+		or: [ aClient isConnected not ] ] ]) ifTrue: [ ^ self ].
+	[ aClient sendMessage: (self stateFor: aClient) ]
+		on: Error
+		do: [ :e | Transcript showCr: 'Could not send the state to ', aClient name printString, ': ', e messageText ]
+]
+
+{ #category : 'accessing' }
+PCGame >> changeMove: cellIds ofHousehold: index [
+	| household |
+	phase = 'householdsDone' ifFalse: [ ^ 'notReady' ].
+	household := self cormasModel households asArray at: index ifAbsent: [ ^ 'notReady' ].
+	self move: cellIds for: household.
+	self broadcastMoves.
+	^ 'ok'
+]
+
+{ #category : 'game flow' }
+PCGame >> finish [
+	| model |
+	model := self cormasModel.
+	((#('ready' 'regenerated' 'ended') includes: phase) and: [ model currentStep > 1 ])
+		ifFalse: [ ^ 'notReady' ].
+	finished := true.
+	model maxSteps: model currentStep - 1.
+	phase := 'ended'.
+		server broadcast: (self resultsMessage
+		at: 'type' put: 'gameOver';
+		at: 'ranger' put: rangerRounds asArray;
+		at: 'session' put: session;
+		yourself).
+	server publishState.
+	^ 'ok'
+]
+
+{ #category : 'results' }
+PCGame >> harvesterResultsFor: aHousehold [
+	^ aHousehold harvesters withIndexCollect: [ :harvester :index |
+		Dictionary new
+			at: 'name' put: 'H' , index printString;
+			at: 'gains' put: harvester gains asArray;
+			at: 'gain' put: (harvester gains ifEmpty: [ 0 ] ifNotEmpty: [ :g | g last ]);
+			at: 'total' put: harvester totalGain;
+			yourself ]
+]
+
+{ #category : 'initialization' }
+PCGame >> householdsWithPlayer [
+	^ self cormasModel households asArray select: [ :h | (server nameFor: h) notEmpty ]
+]
+
+{ #category : 'initialization' }
+PCGame >> initialize [
+	super initialize.
+	phase := 'lobby'.
+	finished := false.
+	session := 1.
+	recorder := PCDataCollector new.
+	rangerRounds := OrderedCollection new.
+	householdsWithMove := Set new.
+	server := PCGameServer new.
+	server game: self
+]
+
+{ #category : 'broadcast' }
+PCGame >> move: cellIds for: aHousehold [
+	aHousehold moveHarvestersTo: cellIds.
+	householdsWithMove add: aHousehold.
+	self broadcastHarvesters.
+	server publishState.
+]
+
+{ #category : 'instance creation' }
+PCGame >> newGame [
+	self initializeSimulation.
+	(self cormasModel parameters detect: [ :p | p name = #maxSteps ]) setDefaultValueFor: self cormasModel.
+	phase := 'lobby'.
+	finished := false.
+	session := 1.
+	rangerRounds := OrderedCollection new.
+	householdsWithMove := Set new.
+	recorder := PCDataCollector new
+]
+
+{ #category : 'accessing' }
+PCGame >> phase [
+	^ phase
+]
+
+{ #category : 'accessing' }
+PCGame >> proceed: seconds [
+	| model |
+	finished := false.
+	model := self cormasModel.
+	phase = 'householdsDone' ifTrue: [
+		self resolveHouseholdsTurn.
+		^ 'ok' ].
+	phase = 'ended' ifTrue: [
+		model maxSteps: model currentStep.
+		phase := 'regenerated' ].
+	phase = 'ready' ifTrue: [
+		model currentStep = 1 ifTrue: [
+			self beginNextRound.
+			self startHouseholdsTurn: seconds.
+			^ 'ok' ].
+		"End of the round: regenerate the biomass, send the harvesters home, update the birds"
+		model cells do: [ :c | c applyPendingHarvest ].
+		model cells do: [ :c | c regrowBiomass ].
+		model households do: [ :h | h leaveHarvesters ].
+		model installAdultBirds.
+		model removeDestroyedEntities.
+		rangerRounds ifNotEmpty: [ rangerRounds last at: 'biomass' put: model biomass ].
+		phase := model currentStep > model maxSteps
+			ifTrue: [ 'ended' ]
+			ifFalse: [ 'regenerated' ].
+		self broadcastState.
+		server broadcast: (Dictionary new
+			at: 'type' put: 'regenerated';
+			at: 'round' put: model currentStep - 1;
+			at: 'maxRounds' put: model maxSteps;
+			yourself).
+		server broadcast: self resultsMessage.
+		^ 'ok' ].
+	phase = 'regenerated' ifTrue: [
+		"Switch to the new round first: a phone that reloads now must not go back to the regeneration"
+		phase := 'newBiomass'.
+		self beginNextRound.
+		self startRangerTurn: seconds.
+		^ 'ok' ].
+	phase = 'newBiomass' ifTrue: [
+		self startRangerTurn: seconds.
+		^ 'ok' ].
+	phase = 'rangerDone' ifFalse: [ ^ 'notReady' ].
+	self startHouseholdsTurn: seconds.
+	^ 'ok'
+]
+
+{ #category : 'game flow' }
+PCGame >> protect: cellIds [
+	self cormasModel currentStep = 1 ifTrue: [ ^ self ].
+	self cormasModel rangers first protect: cellIds.
+	self refreshCormasUI.
+	self broadcastProtection.
+	phase = 'rangerTurn' ifTrue: [ phase := 'rangerDone' ].
+	server publishState.
+]
+
+{ #category : 'ui' }
+PCGame >> refreshCormasUI [
+	runnerPresenter ifNil: [ ^ self ].
+	UIManager default defer: [ [
+		| spacePresenter builder |
+		runnerPresenter displayCurrentTimeStep.
+		spacePresenter := runnerPresenter instVarNamed: 'spacePresenter'.
+		spacePresenter ifNotNil: [
+			builder := spacePresenter spaceBuilder.
+			builder renderIn: builder container.
+			builder container signalUpdate ] ] on: Error do: [ :e | ] ]
+]
+
+{ #category : 'broadcast' }
+PCGame >> resolveHouseholdsTurn [
+	| model round |
+	model := self cormasModel.
+	round := model currentStep.
+	[ model applyActions.
+	model households do: [ :household | household recordGain ].
+	rangerRounds add: (Dictionary new
+		at: 'round' put: round;
+		at: 'protected' put: ((model cells select: #isProtected) collect: [ :c | model cells indexOf: c ]) asArray;
+		at: 'newborns' put: model totalNewborns;
+		at: 'biomassAfterHarvest' put: model biomassAfterHarvest;
+		yourself).
+	self incrementCurrentTimeStep.
+	phase := 'ready'.
+	model removeDestroyedEntities.
+	self recordData.
+	self broadcastState.
+	self broadcastResults.
+	server broadcast: (Dictionary new
+		at: 'type' put: 'roundEnded';
+		at: 'round' put: round;
+		at: 'maxRounds' put: model maxSteps;
+		yourself).
+	self saveData: [ recorder saveRound: round of: self ] ]
+		on: Error
+		do: [ :e | Transcript showCr: 'Round resolution crashed: ', e messageText ]
+]
+
+{ #category : 'ui' }
+PCGame >> resultsMessage [
+	| families |
+	families := self householdsWithPlayer.
+	^ Dictionary new
+		at: 'type' put: 'results';
+		at: 'rounds' put: self cormasModel currentStep - 1;
+		at: 'families' put: (families collect: [ :household |
+			| gains |
+			gains := household gains.
+			Dictionary new
+				at: 'name' put: (server nameFor: household);
+				at: 'gains' put: gains asArray;
+				at: 'total' put: household totalGain;
+				at: 'harvesters' put: (self harvesterResultsFor: household);
+				yourself ]);
+		at: 'ranger' put: rangerRounds asArray;
+		yourself
+]
+
+{ #category : 'game flow' }
+PCGame >> runStep [
+	super runStep.
+	self broadcastState
+	
+
+	
+]
+
+{ #category : 'accessing' }
+PCGame >> runnerPresenter: aPresenter [
+	runnerPresenter := aPresenter
+]
+
+{ #category : 'as yet unclassified' }
+PCGame >> saveData: aBlock [
+	recorder ifNil: [ ^ self ].
+	aBlock
+		on: Error
+		do: [ :e | Transcript showCr: 'PlanetC data not saved: ' , e messageText ]
+]
+
+{ #category : 'accessing' }
+PCGame >> session [
+	^ session
+]
+
+{ #category : 'initialization' }
+PCGame >> startGame [
+	self canStart ifFalse: [ ^ self ].
+	self cormasModel nbFamilies: (server playersOf: PCHouseHoldRole) size.
+	super startGame.
+	server assignAgents.
+	phase := 'ready'.
+	self saveData: [ recorder saveGame ].
+	self broadcastState.
+]
+
+{ #category : 'game flow' }
+PCGame >> startHouseholdsTurn: seconds [
+	| round |
+	householdsWithMove := Set new.
+	round := self cormasModel currentStep.
+	phase := 'householdsTurn'.
+	turnEndsAt := DateAndTime now + seconds seconds.
+	[ [ | waited |
+		server broadcast: (Dictionary new
+			at: 'type' put: 'turn';
+			at: 'round' put: round;
+			at: 'turn' put: 'households';
+			at: 'seconds' put: seconds;
+			yourself).
+
+		server publishState.
+		waited := 0.
+		[ waited < (seconds * 1000) and: [ self allRequiredActionsSubmitted not ] ] whileTrue: [
+			(Delay forMilliseconds: 500) wait.
+			waited := waited + 500 ].
+		phase := 'householdsDone'.
+		server broadcast: (Dictionary new
+			at: 'type' put: 'turnEnded';
+			at: 'round' put: round;
+			at: 'turn' put: 'households';
+			yourself).
+		self broadcastMoves.
+		self broadcastState ]
+			on: Error
+			do: [ :e |
+				phase := 'householdsDone'.
+				Transcript showCr: 'Households turn crashed: ', e messageText ] ] forkNamed: 'Households turn'
+]
+
+{ #category : 'game flow' }
+PCGame >> startRangerTurn: seconds [
+	| round |
+	round := self cormasModel currentStep.
+	phase := 'rangerTurn'.
+	turnEndsAt := DateAndTime now + seconds seconds.
+	[ [ server broadcast: (Dictionary new
+			at: 'type' put: 'turn';
+			at: 'round' put: round;
+			at: 'turn' put: 'ranger';
+			at: 'seconds' put: seconds;
+			yourself).
+		self broadcastState.
+		(Delay forSeconds: seconds) wait.
+		server broadcast: (Dictionary new
+			at: 'type' put: 'turnEnded';
+			at: 'round' put: round;
+			at: 'turn' put: 'ranger';
+			yourself) ]
+			on: Error
+			do: [ :e | Transcript showCr: 'Ranger turn crashed: ', e messageText ].
+	phase = 'rangerTurn' ifTrue: [ phase := 'rangerDone' ].
+	server publishState ] forkNamed: 'Ranger turn'
+]
+
+{ #category : 'as yet unclassified' }
+PCGame >> startSecondSession [
+	(phase = 'ended' and: [ session ~= 2 ]) ifFalse: [ ^ 'notReady' ].
+	self initializeSimulation.
+	(self cormasModel parameters detect: [ :p | p name = #maxSteps ]) setDefaultValueFor: self cormasModel.
+	finished := false.
+	rangerRounds := OrderedCollection new.
+	householdsWithMove := Set new.
+	server assignAgents.
+	session := 2.
+	phase := 'ready'.
+	server broadcast: (Dictionary new
+		at: 'type' put: 'sessionStarted';
+		at: 'session' put: session;
+		at: 'maxRounds' put: self cormasModel maxSteps;
+		yourself).
+	server broadcastStartGame.
+	self broadcastState.
+	^ 'ok'
+]
+
+{ #category : 'as yet unclassified' }
+PCGame >> stateFor: aClient [
+	| model step isHousehold household hidden gains state |
+	model := self cormasModel.
+	step := model currentStep.
+	isHousehold := aClient role = PCHouseHoldRole.
+	isHousehold ifTrue: [ household := server agentFor: aClient ].
+
+	hidden := phase = 'householdsTurn' or: [ phase = 'householdsDone' ].
+
+	state := Dictionary new
+		at: 'type' put: 'state';
+		at: 'role' put: aClient role roleName;
+		at: 'phase' put: phase;
+		at: 'harvesterCount' put: (isHousehold ifTrue: [ household harvesters size ] ifFalse: [ 0 ]);
+		at: 'round' put: ((#('newBiomass' 'rangerTurn' 'rangerDone' 'householdsTurn' 'householdsDone') includes: phase)
+			ifTrue: [ step ]
+			ifFalse: [ step - 1 ]);
+		at: 'turn' put: (phase = 'rangerTurn'
+			ifTrue: [ 'ranger' ]
+			ifFalse: [ phase = 'householdsTurn' ifTrue: [ 'households' ] ifFalse: [ '' ] ]);
+		at: 'secondsLeft' put: ((phase = 'rangerTurn' or: [ phase = 'householdsTurn' ])
+			ifTrue: [ (turnEndsAt - DateAndTime now) asSeconds max: 0 ]
+			ifFalse: [ 0 ]);
+		at: 'submitted' put: (isHousehold and: [ householdsWithMove includes: household ]);
+		at: 'biomass' put: (model cells collect: #biomassLevel) asArray;
+		at: 'birds' put: (model cells collect: [ :c |
+			Dictionary new
+				at: 'adults' put: ((c occupantsOfClass: PCBird) count: [ :b | b state = #adult ]);
+				at: 'newborns' put: ((c occupantsOfClass: PCBird) count: [ :b | b state = #newborn ]);
+				yourself ]) asArray;
+		at: 'protection' put: (model cells collect: [ :c |
+			c isProtected and: [ isHousehold not or: [ phase ~= 'rangerTurn' ] ] ]) asArray;
+		at: 'harvesters' put: (model cells collect: [ :c |
+			| here mine |
+			here := c occupantsOfClass: PCHarvester.
+			mine := isHousehold
+				ifTrue: [ here count: [ :h | h household == household ] ]
+				ifFalse: [ 0 ].
+			Dictionary new
+				at: 'mine' put: mine;
+				at: 'others' put: (hidden ifTrue: [ 0 ] ifFalse: [ here size - mine ]);
+				yourself ]) asArray;
+		yourself.
+
+	"Game over: the final tables"
+		finished ifTrue: [
+		^ state
+			at: 'finalResults' put: (self resultsMessage at: 'ranger' put: rangerRounds asArray; at: 'session'   put: session; yourself);
+			yourself ].
+
+
+	(isHousehold and: [ #('ready' 'regenerated' 'ended') includes: phase ]) ifTrue: [
+		gains := household gains.
+		gains ifNotEmpty: [
+			state at: 'roundResult' put: (Dictionary new
+				at: 'round' put: gains size;
+				at: 'gain' put: gains last;
+				at: 'total' put: (gains inject: 0 into: [ :sum :each | sum + each ]);
+				at: 'harvesters' put: (self harvesterResultsFor: household);
+				yourself) ] ].
+	^ state
+]
