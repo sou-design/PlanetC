@@ -14,6 +14,6 @@ Latest version:
 ```smalltalk
 Metacello new
 	baseline: 'PlanetC';
-	repository: 'github://sou-design/PlanetC:main/src';
+	repository: 'github://sou-design/PlanetC:main';
 	load.
 ```
