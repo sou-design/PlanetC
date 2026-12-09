@@ -19,7 +19,8 @@ Class {
 		'board',
 		'cellElements',
 		'resultBox',
-		'chartBox'
+		'chartBox',
+		'openedCharts'
 	],
 	#category : 'PlanetC-Bloc-Client',
 	#package : 'PlanetC-Bloc-Client'
@@ -77,22 +78,21 @@ PCBClientElement >> addCharts: aDictionary [
 	families := aDictionary at: 'families' ifAbsent: [ #() ].
 	ranger := aDictionary at: 'ranger' ifAbsent: [ #() ].
 	colors := self familyColors.
-	chartBox addChild: (PCBChartElement
-		title: 'Harvest per family per round'
+	chartBox addChild: (self
+		chartTitled: 'Harvest per family per round'
 		rounds: rounds
 		series: (families withIndexCollect: [ :family :index |
 			{ family at: 'name' ifAbsent: [ '' ].
 			colors at: index - 1 \\ colors size + 1.
 			self values: (family at: 'gains' ifAbsent: [ #() ]) rounds: rounds } ])).
-	chartBox addChild: (PCBChartElement
-		title: 'Newborn birds per round'
+	chartBox addChild: (self
+		chartTitled: 'Newborn birds per round'
 		rounds: rounds
 		series: { { 'Newborn birds'. Color fromHexString: '008300'. self values: (ranger collect: [ :each | each at: 'newborns' ifAbsent: [ 0 ] ]) rounds: rounds } }).
-	chartBox addChild: (PCBChartElement
-		title: 'Biomass on the grid'
+	chartBox addChild: (self
+		chartTitled: 'Biomass on the grid'
 		rounds: rounds
 		series: { { 'Biomass'. Color fromHexString: '4C7A1F'. self values: (ranger collect: [ :each | each at: 'biomass' ifAbsent: [ each at: 'biomassAfterHarvest' ifAbsent: [ 0 ] ] ]) rounds: rounds } })
-
 ]
 
 { #category : 'results' }
@@ -179,7 +179,7 @@ PCBClientElement >> buildGameBox [
 	| header spacer titles content |
 	gameBox := self column.
 	titles := BlElement new
-		layout: (BlLinearLayout vertical cellSpacing: 6; yourself);
+		layout: (BlLinearLayout vertical cellSpacing: 0; yourself);
 		constraintsDo: [ :c |
 			c horizontal fitContent.
 			c vertical fitContent ];
@@ -288,6 +288,25 @@ PCBClientElement >> cellElements [
 
 ]
 
+{ #category : 'results' }
+PCBClientElement >> chartTitled: aString rounds: anInteger series: someSeries [
+	| x chart element |
+	x := (1 to: anInteger) asArray.
+	chart := RSCompositeChart new.
+	someSeries do: [ :serie |
+		chart add: ((RSLinePlot new x: x y: serie third)
+			color: serie second;
+			yourself) ].
+	chart xlabel: 'Round'.
+	chart title: aString.
+	chart container: RSCanvas new.
+	chart container useBlocHost.
+	chart build.
+	element := chart container host canvasElement.
+	element size: 380 @ 240.
+	^ element
+]
+
 { #category : 'event handling' }
 PCBClientElement >> clickOnCell: aCell [
 	client clickOnCell: aCell
@@ -350,6 +369,7 @@ PCBClientElement >> inUIProcessDo: aBlock [
 { #category : 'initialization' }
 PCBClientElement >> initialize [
 	super initialize.
+	openedCharts := Dictionary new.
 	self
 		layout: (BlLinearLayout vertical cellSpacing: 10; yourself);
 		background: (Color fromHexString: 'F3EFE6');
@@ -375,6 +395,36 @@ PCBClientElement >> nameField [
 { #category : 'event handling' }
 PCBClientElement >> onClientChanged: anAnnouncement [
 	self inUIProcessDo: [ self refresh ]
+
+]
+
+{ #category : 'results' }
+PCBClientElement >> openCharts: aDictionary [
+	| rounds families ranger colors canvases |
+	openedCharts == aDictionary ifTrue: [ ^ self ].
+	openedCharts := aDictionary.
+	rounds := aDictionary at: 'rounds' ifAbsent: [ 0 ].
+	rounds = 0 ifTrue: [ ^ self ].
+	families := aDictionary at: 'families' ifAbsent: [ #() ].
+	ranger := aDictionary at: 'ranger' ifAbsent: [ #() ].
+	colors := self familyColors.
+	canvases := {
+		self
+			chartTitled: 'Harvest per family per round'
+			rounds: rounds
+			series: (families withIndexCollect: [ :family :index |
+				{ family at: 'name' ifAbsent: [ '' ].
+				colors at: index - 1 \\ colors size + 1.
+				self values: (family at: 'gains' ifAbsent: [ #() ]) rounds: rounds } ]).
+		self
+			chartTitled: 'Newborn birds per round'
+			rounds: rounds
+			series: { { 'Newborn birds'. Color fromHexString: '008300'. self values: (ranger collect: [ :each | each at: 'newborns' ifAbsent: [ 0 ] ]) rounds: rounds } }.
+		self
+			chartTitled: 'Biomass on the grid'
+			rounds: rounds
+			series: { { 'Biomass'. Color fromHexString: '4C7A1F'. self values: (ranger collect: [ :each | each at: 'biomass' ifAbsent: [ each at: 'biomassAfterHarvest' ifAbsent: [ 0 ] ] ]) rounds: rounds } } }.
+	UIManager default defer: [ canvases do: [ :canvas | canvas open ] ]
 
 ]
 

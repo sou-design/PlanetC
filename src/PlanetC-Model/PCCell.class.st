@@ -43,7 +43,7 @@ PCCell >> biomassAfterHarvest [
 
 { #category : 'accessing' }
 PCCell >> biomassLevel [
-
+	<probe>
 	^ biomassLevel
 ]
 
@@ -119,7 +119,7 @@ PCCell >> isFull [
 
 { #category : 'accessing' }
 PCCell >> isProtected [
-
+	<probe>
 	^ isProtected
 ]
 
@@ -131,7 +131,7 @@ PCCell >> isProtected: anObject [
 
 { #category : 'accessing' }
 PCCell >> nbNewBorns [
-
+	<probe>
 	^ nbNewBorns
 ]
 
