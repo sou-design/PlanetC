@@ -128,24 +128,9 @@ function renderPlayers(players, roles = [], phase = "lobby") {
   const online = players.filter(p => p.connected).length;
   playerList.classList.toggle("hidden", players.length === 0);
   playerEmpty.classList.toggle("hidden", players.length > 0);
-  renderSidePlayers(players);
   playerSummary.textContent = players.length === 0
     ? ""
     : players.length + (players.length === 1 ? " player" : " players") + " joined, " + online + " online";
-}
-
-function renderSidePlayers(players) {
-  const list = byId("sidePlayers");
-  list.replaceChildren(...players.map(p => {
-    const li = document.createElement("li");
-    const dot = document.createElement("span");
-    dot.className = "player-dot" + (p.connected ? " connected" : "");
-    li.appendChild(dot);
-    li.appendChild(document.createTextNode(p.name + (p.role ? " (" + p.role + ")" : "")));
-    return li;
-  }));
-  const online = players.filter(p => p.connected).length;
-  byId("sidePlayersTitle").textContent = "Players \u00b7 " + online + " online";
 }
 
 function isLoopback(host) {
@@ -190,6 +175,7 @@ joinAddressSelect.addEventListener("change", () => {
 
 function showJoinUrl(url) {
   CormasJoin.show(joinQr, joinUrlText, url);
+  CormasJoin.show(byId("qrOverlayCode"), byId("qrOverlayUrl"), url);
   if (document.activeElement !== joinUrlInput) joinUrlInput.value = url;
   let host = "";
   try { host = new URL(url).hostname; } catch (e) {}
@@ -222,7 +208,7 @@ function updateStartButton(players) {
   if (gameState === "started") hint = "The game is running.";
   else if (gameState === "starting") hint = "";
   else if (!lastPlayers || lastPlayers.length === 0) hint = "Waiting for players to join.";
-  else if (!canStart) { hint = "Every player needs a role before the game can start. Choose a role for each player in the list above."; warning = true; }
+  else if (!canStart) { hint = "Every player needs a role before the game can start. Choose a role for each player in the list on the right."; warning = true; }
   else hint = "All players have a role. You can start the game.";
   startHint.textContent = hint;
   startHint.className = warning ? "warning" : "";
@@ -243,9 +229,9 @@ startBtn.addEventListener("click", () => {
   send({ type: "gmStart" });
 });
 
-const tabs = { lobby: byId("tabLobby"), game: byId("tabGame"), results: byId("tabResults"), charts: byId("tabCharts") };
-const panels = { lobby: byId("panelLobby"), game: byId("panelGame"), results: byId("panelResults"), charts: byId("panelCharts") };
-let currentTab = "lobby";
+const tabs = { game: byId("tabGame"), results: byId("tabResults"), charts: byId("tabCharts") };
+const panels = { game: byId("panelGame"), results: byId("panelResults"), charts: byId("panelCharts") };
+let currentTab = "game";
 
 function selectTab(name) {
   currentTab = name;
@@ -265,7 +251,6 @@ function setTabAlert(name, on) {
   } else if (!on && dot) dot.remove();
 }
 
-tabs.lobby.addEventListener("click", () => selectTab("lobby"));
 tabs.game.addEventListener("click", () => selectTab("game"));
 tabs.results.addEventListener("click", () => selectTab("results"));
 tabs.charts.addEventListener("click", () => selectTab("charts"));
@@ -343,9 +328,7 @@ function renderResults(families, rounds) {
 }
 
 
-const gameNotStarted = byId("gameNotStarted");
 const roundPanel = byId("roundPanel");
-const gameLayout = byId("gameLayout");
 const headerRound = byId("headerRound");
 const roundTitle = byId("roundTitle");
 const roundPhase = byId("roundPhase");
@@ -359,6 +342,7 @@ const movesBtn = byId("movesBtn");
 const movesPanel = byId("movesPanel");
 const movesList = byId("movesList");
 
+const FINISH_FROM_ROUND = 5;
 const TURNS = {
   ranger: { label: "Park manager turn", defaultSeconds: 10, min: 5, max: 600, key: "cm.gm.rangerSeconds" },
   households: { label: "Households turn", defaultSeconds: 120, min: 10, max: 3600, key: "cm.gm.householdSeconds" }
@@ -409,8 +393,9 @@ function renderRound() {
 
 function renderRoundPanel() {
   const started = game.phase !== "lobby";
-  gameNotStarted.classList.toggle("hidden", started);
-  gameLayout.classList.toggle("hidden", !started);
+  byId("lobbyCenter").classList.toggle("hidden", started);
+  byId("startCard").classList.toggle("hidden", started);
+  byId("toolsCard").classList.toggle("hidden", !started);
   roundPanel.classList.toggle("hidden", !started);
   if (!started) return;
   if (!autoSwitched) { autoSwitched = true; selectTab("game"); }
@@ -461,7 +446,7 @@ function renderRoundPanel() {
     roundTitle.textContent = "Round " + (next - 1) + ": biomass regeneration";
     setPhaseText("The biomass has regenerated. Next: round " + next + ", park manager turn.");
     proceedBtn.textContent = game.waiting ? "Starting..." : "Start round " + next + ": park manager turn";
-    finishBtn.classList.add("hidden");
+    finishBtn.classList.toggle("hidden", next - 1 < FINISH_FROM_ROUND);
   } else if (game.phase === "ready") {
     roundTitle.textContent = next === 1 ? "Ready to play" : "Round " + (next - 1) + " is over";
     setPhaseText(next === 1
@@ -469,7 +454,7 @@ function renderRoundPanel() {
       : "Harvest and newborn birds of round " + (next - 1) + ". Next: the biomass regeneration.");
     proceedBtn.textContent = game.waiting ? "Working..."
       : (next === 1 ? "Start round 1: households turn" : "Show the biomass regeneration");
-    finishBtn.classList.toggle("hidden", next === 1);
+    finishBtn.classList.add("hidden");
   } else {
     roundTitle.textContent = game.over
       ? "Session " + game.session + " is over after " + (next - 1) + (next - 1 === 1 ? " round" : " rounds")
@@ -478,7 +463,7 @@ function renderRoundPanel() {
       ? "Final results are on the players' screens."
       : "All planned rounds have been played.");
     proceedBtn.textContent = game.waiting ? "Starting..." : "Play an extra round (round " + next + "): park manager turn";
-    finishBtn.classList.toggle("hidden", game.over);
+    finishBtn.classList.toggle("hidden", game.over || next - 1 < FINISH_FROM_ROUND);
     nextSessionBtn.classList.toggle("hidden", !game.over || game.session !== 1);
   }
 }
@@ -639,6 +624,26 @@ birdsBtn.addEventListener("click", () => {
   send({ type: "gmShowBirds", show: showBirds });
 });
 
+function showQrOverlay(show) {
+  byId("qrOverlay").classList.toggle("hidden", !show);
+}
+
+byId("qrBtn").addEventListener("click", () => {
+  showQrOverlay(true);
+  send({ type: "gmShowQr", show: true });
+});
+
+function closeQrOverlay() {
+  showQrOverlay(false);
+  send({ type: "gmShowQr", show: false });
+}
+
+byId("qrCloseBtn").addEventListener("click", closeQrOverlay);
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !PROJECTION && !byId("qrOverlay").classList.contains("hidden")) closeQrOverlay();
+});
+
 movesBtn.addEventListener("click", () => {
   const open = !movesPanel.classList.toggle("hidden");
   movesBtn.textContent = open ? "Close" : "Modify harvesters";
@@ -784,7 +789,7 @@ const handlers = {
     if (m.result === "alreadyStarted") {
       showAlert("This game has already started.");
     } else {
-      startHint.textContent = "The game could not start: every player needs a role. Choose a role for each player in the list above.";
+      startHint.textContent = "The game could not start: every player needs a role. Choose a role for each player in the list on the right.";
       startHint.className = "warning";
     }
   },
@@ -885,6 +890,7 @@ const handlers = {
     birdsBtn.setAttribute("aria-pressed", String(showBirds));
       applyBirds();
   },
+  showQr(m) { showQrOverlay(m.show); },
   gmMoves(m) { renderMoves(m.households || []); },
   gmMove(m) {
     if (m.result !== "ok") showAlert("Harvesters can only be changed after the households turn, before the round is resolved.");

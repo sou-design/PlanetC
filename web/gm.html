@@ -41,45 +41,36 @@
     <span id="gmIdentity"></span>
     <span id="headerRound"></span>
     <div id="gmHeaderRight">
+      <button type="button" id="qrBtn">QR code</button>
       <span id="gmConnection">Connecting...</span>
       <button type="button" id="gmSignOut">Sign out</button>
     </div>
   </header>
   <nav id="gmTabs" role="tablist">
-    <button type="button" role="tab" id="tabLobby" aria-selected="true" aria-controls="panelLobby">Players &amp; QR code</button>
-    <button type="button" role="tab" id="tabGame" aria-selected="false" aria-controls="panelGame">Game</button>
+    <button type="button" role="tab" id="tabGame" aria-selected="true" aria-controls="panelGame">Game</button>
     <button type="button" role="tab" id="tabResults" aria-selected="false" aria-controls="panelResults">Results</button>
     <button type="button" role="tab" id="tabCharts" aria-selected="false" aria-controls="panelCharts">Charts</button>
   </nav>
+  <div id="qrOverlay" class="hidden" role="dialog" aria-label="QR code to join the game">
+    <div id="qrOverlayBox">
+      <div id="qrOverlayCode"></div>
+      <p id="qrOverlayUrl"></p>
+      <p id="qrOverlayHint">Scan the code or type the address, then enter your name.</p>
+      <button type="button" id="qrCloseBtn">Close</button>
+    </div>
+  </div>
   <main id="gmMain">
     <p id="gmAlert" class="hidden" role="alert"></p>
-    <section id="panelLobby" role="tabpanel" aria-labelledby="tabLobby">
-      <h2>Join the game</h2>
-      <div id="joinPanel">
-        <div id="joinQr" aria-label="QR code to join the game"></div>
-        <div id="joinInfo">
-          <p id="joinUrlText"></p>
-          <label id="joinAddressLabel" for="joinAddressSelect" class="hidden small">This laptop has several network addresses. Pick the one on the players network:</label>
-          <select id="joinAddressSelect" class="hidden"></select>
-          <label for="joinUrlInput" class="small">Join address (edit if players cannot reach it)</label>
-          <input id="joinUrlInput" type="text" spellcheck="false" />
-          <p id="joinHint"></p>
-        </div>
-      </div>
-      <h2 id="playersTitle">Players</h2>
-      <p id="playerSummary"></p>
-      <p id="playerEmpty">No players have joined yet.</p>
-      <ul id="playerList" class="hidden"></ul>
-      <div id="startPanel">
-        <button type="button" id="startBtn" disabled>Start the game</button>
-        <p id="startHint"></p>
-      </div>
-    </section>
-
-    <section id="panelGame" role="tabpanel" aria-labelledby="tabGame" class="hidden">
-      <p id="gameNotStarted">The grid appears when the game starts.</p>
-      <div id="gameLayout" class="hidden">
+    <section id="panelGame" role="tabpanel" aria-labelledby="tabGame">
+      <div id="gameLayout">
         <aside id="gameControls">
+          <div id="startCard" class="card">
+            <h3 class="card-title">Start</h3>
+            <div id="startPanel">
+              <button type="button" id="startBtn" disabled>Start the game</button>
+              <p id="startHint"></p>
+            </div>
+          </div>
           <div id="roundPanel" class="card hidden">
             <h3 class="card-title">Now</h3>
             <p id="roundTitle"></p>
@@ -99,11 +90,25 @@
           <div id="toolsCard" class="card">
             <h3 class="card-title">Tools</h3>
             <div id="toolButtons">
-              <button type="button" id="birdsBtn" aria-pressed="false"><span>Show birds</span><i class="switch"></i></button>
+              <button type="button" id="birdsBtn" aria-pressed="false"><span>Park manager view</span><i class="switch"></i></button>
               <button type="button" id="movesBtn" class="hidden">Modify harvesters</button>
             </div>
           </div>
         </aside>
+        <section id="lobbyCenter" class="card">
+          <h2 id="joinTitle">Join the game</h2>
+          <div id="joinPanel">
+            <div id="joinQr" aria-label="QR code to join the game"></div>
+            <div id="joinInfo">
+              <p id="joinUrlText"></p>
+              <label id="joinAddressLabel" for="joinAddressSelect" class="hidden small">This laptop has several network addresses. Pick the one on the players network:</label>
+              <select id="joinAddressSelect" class="hidden"></select>
+              <label for="joinUrlInput" class="small">Join address (edit if players cannot reach it)</label>
+              <input id="joinUrlInput" type="text" spellcheck="false" />
+              <p id="joinHint"></p>
+            </div>
+          </div>
+        </section>
         <section id="gamePanel" class="card hidden">
           <span id="gameStatus" class="hidden"></span>
           <div class="board">
@@ -130,9 +135,11 @@
           </div>
         </section>
         <aside id="gameSide">
-          <div class="card">
-            <h3 class="card-title" id="sidePlayersTitle">Players</h3>
-            <ul id="sidePlayers"></ul>
+          <div class="card" id="playersCard">
+            <h3 class="card-title" id="playersTitle">Players</h3>
+            <p id="playerSummary"></p>
+            <p id="playerEmpty">No players have joined yet.</p>
+            <ul id="playerList" class="hidden"></ul>
           </div>
         </aside>
       </div>

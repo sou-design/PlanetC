@@ -356,10 +356,10 @@ PCGame >> regenerate [
 	model cells do: [ :c | c applyPendingHarvest ].
 	model cells do: [ :c | c regrowBiomass ].
 	model households do: [ :h | h leaveHarvesters ].
+	model cells do: [ :c | c isProtected: false ].
 	model installAdultBirds.
 	model removeDestroyedEntities.
 	rangerRounds ifNotEmpty: [ rangerRounds last at: 'biomass' put: model biomass ]
-
 ]
 
 { #category : 'broadcast' }

@@ -18,13 +18,20 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 #gmConnection.offline { color: #b00020 }
 #gmConnection.replaced { color: #b36b00 }
 #gmSignOut { padding: .4rem .8rem; cursor: pointer }
+#qrBtn { padding: .4rem .8rem; cursor: pointer; border: 1px solid #1b7f3b; border-radius: 6px; background: #fff; color: #1b7f3b; font-weight: 600 }
+#qrOverlay { position: fixed; inset: 0; z-index: 100; background: rgba(255,255,255,.97); display: flex; align-items: center; justify-content: center }
+#qrOverlayBox { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center }
+#qrOverlayCode { width: min(70vh, 80vw); aspect-ratio: 1 }
+#qrOverlayCode svg { width: 100%; height: 100% }
+#qrOverlayUrl { margin: 0; font-size: 2.2rem; font-weight: 600; font-family: ui-monospace, monospace; overflow-wrap: anywhere }
+#qrOverlayHint { margin: 0; font-size: 1.2rem; color: #555 }
+#qrCloseBtn { padding: .6rem 1.4rem; font-size: 1rem; cursor: pointer; border: 1px solid #999; border-radius: 8px; background: #fff }
 #gmMain { padding: 1.2rem }
-#panelLobby, #panelResults { max-width: 900px }
+#panelResults { max-width: 900px }
 #gmMain h2 { font-size: 1.1rem; margin: 0 0 .25rem }
 #playerSummary { color: #666; font-size: .9rem; margin: 0 0 .75rem }
-#playerList { list-style: none; margin: 0; padding: 0; background: #fff;
-              border: 1px solid #ddd; border-radius: 6px }
-#playerList li { display: flex; align-items: center; gap: .6rem; padding: .6rem .8rem;
+#playerList { list-style: none; margin: 0; padding: 0 }
+#playerList li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem 0;
                  border-bottom: 1px solid #eee }
 #playerList li:last-child { border-bottom: none }
 .player-dot { width: .6rem; height: .6rem; border-radius: 50%; background: #bbb; flex: none }
@@ -35,18 +42,18 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 #playerEmpty { color: #888; font-style: italic }
 .player-role-select { font-size: .85rem; padding: .2rem .4rem }
 
-#joinPanel { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; background: #fff;
-             border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1.5rem }
-#joinQr { width: 220px; max-width: 100%; aspect-ratio: 1; background: #fff; flex: none }
+#joinTitle { text-align: center; margin: 0 0 1rem }
+#joinPanel { display: flex; flex-direction: column; gap: 1rem; align-items: center }
+#joinQr { width: min(420px, 100%); aspect-ratio: 1; background: #fff; flex: none }
 #joinQr svg { width: 100%; height: 100% }
-#joinInfo { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: .5rem }
+#joinInfo { width: min(460px, 100%); display: flex; flex-direction: column; gap: .5rem; text-align: center }
 #joinUrlText { font-size: 1.3rem; font-weight: 600; overflow-wrap: anywhere; margin: 0 }
 #joinUrlInput, #joinAddressSelect { padding: .4rem .6rem; font-size: .9rem; font-family: monospace }
 #joinHint { font-size: .85rem; color: #666; margin: 0 }
 #joinHint.warning { color: #b36b00 }
 
-#startPanel { margin-top: 1.5rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start }
-#startBtn { padding: .75rem 1.5rem; font-size: 1.1rem; font-weight: 600; cursor: pointer;
+#startPanel { display: flex; flex-direction: column; gap: .5rem }
+#startBtn { width: 100%; padding: .8rem 1rem; font-size: 1.05rem; font-weight: 600; cursor: pointer;
             background: #1b7f3b; color: #fff; border: none; border-radius: 6px }
 #startBtn:disabled { background: #bbb; cursor: default }
 #startHint { font-size: .9rem; color: #666; margin: 0 }
@@ -83,7 +90,6 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 #resultsTable tr.member td { color: #666; font-size: .85rem; padding-top: .3rem; padding-bottom: .3rem }
 #resultsTable tr.member td:nth-child(2) { padding-left: 1.6rem }
 
-#gameNotStarted { color: #666 }
 body:not(.projection) { background: #f4f4f2; min-height: 100vh }
 .card { background: #fff; border: 1px solid #e0e0dc; border-radius: 10px; padding: 1rem }
 .card-title { margin: 0 0 .6rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: #77756f }
@@ -121,8 +127,6 @@ body:not(.projection) { background: #f4f4f2; min-height: 100vh }
 #gridLegend .bird, #gridLegend .chick { display: inline-block; width: 18px; height: 18px }
 #gridLegend .bird { background: url(/icons/bird.png) center / contain no-repeat }
 #gridLegend .chick { background: url(/icons/poussin.png) center / contain no-repeat }
-#sidePlayers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; font-size: .9rem }
-#sidePlayers li { display: flex; align-items: center; gap: .5rem }
 .board {
   display: grid;
   grid-template-columns: 1.4em 1fr;
@@ -165,7 +169,7 @@ body:not(.projection) { background: #f4f4f2; min-height: 100vh }
 #rangerResults th, #rangerResults td { padding: .5rem .7rem; border-bottom: 1px solid #eee; text-align: right }
 #rangerResults th:first-child, #rangerResults td:first-child { text-align: left }
 
-.projection #gmSignOut, .projection #roundSetup, .projection #startPanel,
+.projection #gmSignOut, .projection #qrBtn, .projection #qrCloseBtn, .projection #roundSetup, .projection #startPanel,
 .projection #birdsBtn, .projection #movesBtn, .projection #movesPanel, .projection #chartsShare,
 .projection #joinAddressLabel, .projection #joinAddressSelect, .projection label[for=joinUrlInput],
 .projection #joinUrlInput, .projection .player-role-select,
@@ -193,17 +197,16 @@ body:not(.projection) { background: #f4f4f2; min-height: 100vh }
 .projection #roundPhase .time { display: inline-block; margin-left: .5rem; padding: .1rem .7rem; border-radius: 8px;
                                 background: #1b7f3b; color: #fff; font-size: 1.8rem }
 
-.projection #panelLobby { display: flex; flex-direction: column; align-items: center; width: 100% }
-.projection #panelLobby h2 { font-size: 2.8rem }
+.projection #joinTitle { font-size: 2.8rem }
+.projection #startCard { display: none }
 .projection #joinPanel { flex-direction: column; gap: 1.25rem; padding: 2rem 3rem; border-radius: 16px;
                          box-shadow: 0 4px 24px rgba(0,0,0,.08); margin: 0 }
 .projection #joinQr { width: min(52vh, 60vw) }
-.projection #joinInfo { align-items: center; text-align: center; min-width: 0 }
+.projection #joinInfo { width: auto; align-items: center; text-align: center; min-width: 0 }
 .projection #joinUrlText { font-size: 2.6rem; font-family: ui-monospace, monospace; letter-spacing: .02em }
 .projection #joinHint { font-size: 1.3rem; max-width: 40rem }
 
 .projection #panelGame { width: 100%; display: flex; flex-direction: column; align-items: center }
-.projection #gameNotStarted { font-size: 1.6rem; margin-top: 20vh }
 .projection #gamePanel { width: 100%; margin: 0; display: flex; flex-direction: column; align-items: center }
 .projection .board { grid-template-columns: 2.2em 1fr; max-width: none; margin: 0 auto; padding-right: 2.2em;
                      width: min(94vw, calc((100vh - 12rem) * 1.25)) }

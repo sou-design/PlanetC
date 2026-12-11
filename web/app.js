@@ -18,8 +18,8 @@ gameEl.innerHTML = `
       <button type="button" id="pickerDone">Done</button>
     </div>
   </div>
-  <button id="sendBtn" class="hidden">Move harvesters</button>
-  <button id="protectBtn" class="hidden">Protect zones</button>
+  <button id="sendBtn" class="hidden">Validate</button>
+  <button id="protectBtn" class="hidden">Validate</button>
   <p class="status" id="statusLine"></p>
   <p class="status" id="countdownLine"></p>
   <div id="resultCard" class="hidden">
