@@ -39,6 +39,7 @@
 <section id="gmDashboard" class="hidden">
   <header id="gmHeader">
     <span id="gmIdentity"></span>
+    <span id="headerRound"></span>
     <div id="gmHeaderRight">
       <span id="gmConnection">Connecting...</span>
       <button type="button" id="gmSignOut">Sign out</button>
@@ -46,29 +47,12 @@
   </header>
   <nav id="gmTabs" role="tablist">
     <button type="button" role="tab" id="tabLobby" aria-selected="true" aria-controls="panelLobby">Players &amp; QR code</button>
-    <button type="button" role="tab" id="tabGame" aria-selected="false" aria-controls="panelGame">Grid</button>
+    <button type="button" role="tab" id="tabGame" aria-selected="false" aria-controls="panelGame">Game</button>
     <button type="button" role="tab" id="tabResults" aria-selected="false" aria-controls="panelResults">Results</button>
     <button type="button" role="tab" id="tabCharts" aria-selected="false" aria-controls="panelCharts">Charts</button>
   </nav>
   <main id="gmMain">
     <p id="gmAlert" class="hidden" role="alert"></p>
-    <div id="roundPanel" class="hidden">
-      <p id="roundTitle"></p>
-      <p id="roundPhase"></p>
-
-      <div id="roundSetup" class="hidden">
-        <label id="turnField">
-          <span id="turnFieldText"></span>
-          <input id="turnSeconds" type="number" min="5" max="3600" step="5" />
-        </label>
-        <div id="roundButtons">
-          <button type="button" id="proceedBtn">Proceed</button>
-          <button type="button" id="finishBtn" class="hidden">Finish the session</button>
-          <button type="button" id="nextSessionBtn" class="hidden">Start session 2</button>
-        </div>
-      </div>
-    </div>
-
     <section id="panelLobby" role="tabpanel" aria-labelledby="tabLobby">
       <h2>Join the game</h2>
       <div id="joinPanel">
@@ -94,26 +78,64 @@
 
     <section id="panelGame" role="tabpanel" aria-labelledby="tabGame" class="hidden">
       <p id="gameNotStarted">The grid appears when the game starts.</p>
-
-      <section id="gamePanel" class="hidden">
-        <div id="gameBar">
-          <h2>Grid</h2>
-          <span id="gameStatus"></span>
-          <button type="button" id="birdsBtn" aria-pressed="false">Show birds</button>
-          <button type="button" id="movesBtn" class="hidden">Modify harvesters</button>
-        </div>
-        <div class="board">
-          <span></span>
-          <div class="board-cols"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
-          <div class="board-rows"><span>1</span><span>2</span><span>3</span><span>4</span></div>
-          <div id="gmGrid"></div>
-        </div>
-        <div id="movesPanel" class="hidden">
-          <h3>Harvesters of each family</h3>
-          <p>Change where the harvesters of a family go this round, then click Save. Players see the change on the grid.</p>
-          <div id="movesList"></div>
-        </div>
-      </section>
+      <div id="gameLayout" class="hidden">
+        <aside id="gameControls">
+          <div id="roundPanel" class="card hidden">
+            <h3 class="card-title">Now</h3>
+            <p id="roundTitle"></p>
+            <p id="roundPhase"></p>
+            <div id="roundSetup" class="hidden">
+              <label id="turnField">
+                <span id="turnFieldText"></span>
+                <input id="turnSeconds" type="number" min="5" max="3600" step="5" />
+              </label>
+              <div id="roundButtons">
+                <button type="button" id="proceedBtn">Proceed</button>
+                <button type="button" id="finishBtn" class="hidden">Finish the session</button>
+                <button type="button" id="nextSessionBtn" class="hidden">Start session 2</button>
+              </div>
+            </div>
+          </div>
+          <div id="toolsCard" class="card">
+            <h3 class="card-title">Tools</h3>
+            <div id="toolButtons">
+              <button type="button" id="birdsBtn" aria-pressed="false"><span>Show birds</span><i class="switch"></i></button>
+              <button type="button" id="movesBtn" class="hidden">Modify harvesters</button>
+            </div>
+          </div>
+        </aside>
+        <section id="gamePanel" class="card hidden">
+          <span id="gameStatus" class="hidden"></span>
+          <div class="board">
+            <span></span>
+            <div class="board-cols"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
+            <div class="board-rows"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+            <div id="gmGrid"></div>
+          </div>
+          <div id="gridLegend">
+            <span>Biomass</span>
+            <span><i class="sw" style="background:#f6f6f6"></i>0</span>
+            <span><i class="sw" style="background:#c8e6c9"></i>1</span>
+            <span><i class="sw" style="background:#81c784"></i>2</span>
+            <span><i class="sw" style="background:#388e3c"></i>3</span>
+            <span><i class="sw protected"></i>Protected</span>
+            <span><i class="harvester"></i>Harvester</span>
+            <span><i class="bird"></i>Adult bird</span>
+            <span><i class="chick"></i>Newborn</span>
+          </div>
+          <div id="movesPanel" class="hidden">
+            <h3>Harvesters of each family</h3>
+            <p>Change where the harvesters of a family go this round, then click Save. Players see the change on the grid.</p>
+            <div id="movesList"></div>
+          </div>
+        </section>
+        <aside id="gameSide">
+          <div class="card">
+            <h3 class="card-title" id="sidePlayersTitle">Players</h3>
+            <ul id="sidePlayers"></ul>
+          </div>
+        </aside>
+      </div>
     </section>
     <section id="panelResults" role="tabpanel" aria-labelledby="tabResults" class="hidden">
       <h2>Family results</h2>
@@ -126,12 +148,11 @@
       <div id="rangerResults"></div>
     </section>
     <section id="panelCharts" role="tabpanel" aria-labelledby="tabCharts" class="hidden">
-      <h2>Charts</h2>
       <p id="chartsEmpty">Charts appear at the end of the first round.</p>
       <div id="chartsWrap" class="hidden">
         <div id="chartsShare">
-          <button type="button" id="shareChartsBtn">Show charts to players</button>
           <span id="shareChartsHint">Players see only the results table until you send the charts.</span>
+          <button type="button" id="shareChartsBtn">Show charts to players</button>
         </div>
         <div id="gmCharts"></div>
       </div>

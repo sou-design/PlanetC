@@ -11,13 +11,15 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 #gmHeader { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
             padding: .75rem 1rem; background: #fff; border-bottom: 1px solid #ddd }
 #gmIdentity { font-weight: 600 }
+#headerRound { margin-left: auto; font-weight: 600 }
 #gmHeaderRight { display: flex; align-items: center; gap: .75rem }
 #gmConnection { font-size: .85rem; color: #666 }
 #gmConnection.online { color: #1b7f3b }
 #gmConnection.offline { color: #b00020 }
 #gmConnection.replaced { color: #b36b00 }
 #gmSignOut { padding: .4rem .8rem; cursor: pointer }
-#gmMain { padding: 1rem; max-width: 720px }
+#gmMain { padding: 1.2rem }
+#panelLobby, #panelResults { max-width: 900px }
 #gmMain h2 { font-size: 1.1rem; margin: 0 0 .25rem }
 #playerSummary { color: #666; font-size: .9rem; margin: 0 0 .75rem }
 #playerList { list-style: none; margin: 0; padding: 0; background: #fff;
@@ -60,7 +62,11 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
            padding: .6rem .8rem; margin: 0 0 1rem; white-space: pre-wrap }
 
 #resultsEmpty, #resultsNote, #chartsEmpty { color: #666; font-size: .9rem }
-#chartsShare { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: .5rem 0 }
+#chartsWrap { position: relative }
+#chartsShare { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: .75rem }
+#gmCharts .pc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+#gmCharts .pc-card { background: #fff; padding: .8rem .9rem .6rem }
+@media (max-width: 1000px) { #chartsShare { position: static; margin: .5rem 0 } #gmCharts .pc-grid { grid-template-columns: 1fr } }
 #shareChartsBtn { padding: .55rem 1rem; border: 0; border-radius: 6px; background: #1b7f3b; color: #fff; font-size: .95rem; cursor: pointer }
 #shareChartsBtn:disabled { opacity: .6; cursor: default }
 #shareChartsHint { color: #666; font-size: .85rem }
@@ -78,30 +84,50 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 #resultsTable tr.member td:nth-child(2) { padding-left: 1.6rem }
 
 #gameNotStarted { color: #666 }
-#roundPanel { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem }
+body:not(.projection) { background: #f4f4f2; min-height: 100vh }
+.card { background: #fff; border: 1px solid #e0e0dc; border-radius: 10px; padding: 1rem }
+.card-title { margin: 0 0 .6rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: #77756f }
+#gameLayout { display: grid; grid-template-columns: 270px minmax(0, 1fr) 290px; gap: 1.2rem; align-items: start }
+#gameControls, #gameSide { display: flex; flex-direction: column; gap: 1rem }
+@media (max-width: 1100px) { #gameLayout { grid-template-columns: 1fr } }
 #roundTitle { font-size: 1.2rem; font-weight: 600; margin: 0 0 .25rem }
 #roundPhase { margin: 0 0 .75rem; color: #444 }
 #roundPhase .time { font-variant-numeric: tabular-nums; font-weight: 600 }
-#turnField { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; margin-bottom: .5rem }
-#turnSeconds { width: 9rem; padding: .45rem .6rem; font-size: 1rem }
-#roundButtons { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem }
-#proceedBtn { padding: .7rem 1.4rem; font-size: 1.05rem; font-weight: 600; cursor: pointer;
-              background: #1b7f3b; color: #fff; border: none; border-radius: 6px }
+#turnField { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .9rem; color: #444; margin-bottom: .75rem }
+#turnSeconds { width: 5.5rem; padding: .4rem .5rem; font-size: 1rem; text-align: right }
+#roundButtons { display: flex; flex-direction: column; gap: .6rem }
+#proceedBtn { width: 100%; padding: .8rem 1rem; font-size: 1.05rem; font-weight: 600; cursor: pointer;
+              background: #1b7f3b; color: #fff; border: none; border-radius: 8px }
 #proceedBtn:disabled { background: #bbb; cursor: default }
-#finishBtn { padding: .7rem 1.4rem; font-size: 1.05rem; cursor: pointer; background: #fff;
-             color: #b00020; border: 1px solid #b00020; border-radius: 6px }
+#finishBtn { width: 100%; padding: .6rem 1rem; font-size: .95rem; cursor: pointer; background: #fff;
+             color: #b00020; border: 1px solid #e6b3ba; border-radius: 8px }
+#nextSessionBtn { width: 100%; padding: .6rem 1rem; font-size: .95rem; cursor: pointer; background: #fff;
+                  color: #1b7f3b; border: 1px solid #1b7f3b; border-radius: 8px }
 #finishBtn:disabled { opacity: .5; cursor: default }
 
-#gamePanel { margin-top: .5rem }
-#gameBar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem }
-#gameStatus { color: #555; font-size: .95rem }
-#birdsBtn { padding: .45rem .9rem; cursor: pointer; border: 1px solid #999; border-radius: 6px; background: #fff }
-#birdsBtn[aria-pressed="true"] { background: #333; color: #fff; border-color: #333 }
+#toolButtons { display: flex; flex-direction: column; gap: .5rem }
+#toolButtons button { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: .6rem .8rem;
+                      border: 1px solid #ccc; border-radius: 8px; background: #fff; font-size: .95rem; cursor: pointer; text-align: left }
+#birdsBtn .switch { position: relative; width: 2.2rem; height: 1.2rem; border-radius: 1rem; background: #bbb; flex: none }
+#birdsBtn .switch::after { content: ""; position: absolute; left: .15rem; top: .15rem; width: .9rem; height: .9rem; border-radius: 50%; background: #fff }
+#birdsBtn[aria-pressed="true"] { background: #eef6ef; border-color: #1b7f3b }
+#birdsBtn[aria-pressed="true"] .switch { background: #1b7f3b }
+#birdsBtn[aria-pressed="true"] .switch::after { left: auto; right: .15rem }
+#gridLegend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.1rem; margin: .9rem auto 0; font-size: .85rem; color: #444 }
+#gridLegend span { display: inline-flex; align-items: center; gap: .35rem }
+#gridLegend .sw { display: inline-block; width: 16px; height: 16px; border: 1px solid #999; border-radius: 3px }
+#gridLegend .sw.protected { background: #fff; outline: 3px solid #b00020; outline-offset: -3px }
+#gridLegend .harvester { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #000 }
+#gridLegend .bird, #gridLegend .chick { display: inline-block; width: 18px; height: 18px }
+#gridLegend .bird { background: url(/icons/bird.png) center / contain no-repeat }
+#gridLegend .chick { background: url(/icons/poussin.png) center / contain no-repeat }
+#sidePlayers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; font-size: .9rem }
+#sidePlayers li { display: flex; align-items: center; gap: .5rem }
 .board {
   display: grid;
   grid-template-columns: 1.4em 1fr;
   grid-template-rows: auto 1fr;
-  margin: .75rem 0; max-width: calc(560px + 1.4em);
+  margin: 0 auto; max-width: calc(640px + 1.4em);
 }
 .board-cols { display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 1px }
 .board-rows { display: grid; grid-template-rows: repeat(4, 1fr); padding: 1px 0 }
@@ -134,7 +160,6 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 .move-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .4rem 0; border-top: 1px solid #eee }
 .move-name { display: inline-flex; align-items: center; gap: .35rem; min-width: 8rem; font-weight: 600 }
 .small { font-size: .85rem }
-#gameBar h2 { margin: 0 }
 
 #rangerResults table { border-collapse: collapse; width: 100%; background: #fff }
 #rangerResults th, #rangerResults td { padding: .5rem .7rem; border-bottom: 1px solid #eee; text-align: right }
@@ -145,7 +170,11 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 .projection #joinAddressLabel, .projection #joinAddressSelect, .projection label[for=joinUrlInput],
 .projection #joinUrlInput, .projection .player-role-select,
 .projection #playersTitle, .projection #playerSummary, .projection #playerEmpty, .projection #playerList,
-.projection #gmIdentity, .projection #gameBar, .projection #resultsNote { display: none }
+.projection #gmIdentity, .projection #headerRound, .projection #resultsNote,
+.projection #toolsCard, .projection #gameSide, .projection .card-title { display: none }
+.projection .card { background: none; border: none; padding: 0 }
+.projection #gameLayout { display: flex; flex-direction: column; align-items: center; width: 100% }
+.projection #gameControls { width: 100% }
 
 .projection { background: #fff; font-size: 1.25rem }
 .projection #gmDashboard { min-height: 100vh; display: flex; flex-direction: column }
@@ -175,7 +204,7 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 
 .projection #panelGame { width: 100%; display: flex; flex-direction: column; align-items: center }
 .projection #gameNotStarted { font-size: 1.6rem; margin-top: 20vh }
-.projection #gamePanel { width: 100%; margin: 0; display: flex; justify-content: center }
+.projection #gamePanel { width: 100%; margin: 0; display: flex; flex-direction: column; align-items: center }
 .projection .board { grid-template-columns: 2.2em 1fr; max-width: none; margin: 0 auto; padding-right: 2.2em;
                      width: min(94vw, calc((100vh - 12rem) * 1.25)) }
 .projection .board-cols span, .projection .board-rows span { font-size: 1.4rem; color: #333 }

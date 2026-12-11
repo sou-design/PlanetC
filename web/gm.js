@@ -128,9 +128,24 @@ function renderPlayers(players, roles = [], phase = "lobby") {
   const online = players.filter(p => p.connected).length;
   playerList.classList.toggle("hidden", players.length === 0);
   playerEmpty.classList.toggle("hidden", players.length > 0);
+  renderSidePlayers(players);
   playerSummary.textContent = players.length === 0
     ? ""
     : players.length + (players.length === 1 ? " player" : " players") + " joined, " + online + " online";
+}
+
+function renderSidePlayers(players) {
+  const list = byId("sidePlayers");
+  list.replaceChildren(...players.map(p => {
+    const li = document.createElement("li");
+    const dot = document.createElement("span");
+    dot.className = "player-dot" + (p.connected ? " connected" : "");
+    li.appendChild(dot);
+    li.appendChild(document.createTextNode(p.name + (p.role ? " (" + p.role + ")" : "")));
+    return li;
+  }));
+  const online = players.filter(p => p.connected).length;
+  byId("sidePlayersTitle").textContent = "Players \u00b7 " + online + " online";
 }
 
 function isLoopback(host) {
@@ -330,6 +345,8 @@ function renderResults(families, rounds) {
 
 const gameNotStarted = byId("gameNotStarted");
 const roundPanel = byId("roundPanel");
+const gameLayout = byId("gameLayout");
+const headerRound = byId("headerRound");
 const roundTitle = byId("roundTitle");
 const roundPhase = byId("roundPhase");
 const roundSetup = byId("roundSetup");
@@ -372,7 +389,7 @@ function setPhaseText(text, time) {
 }
 
 function roundLabel(n) {
-  return "Session " + game.session + " - Round " + n + (game.maxRounds ? " of " + game.maxRounds : "");
+  return "Session " + game.session + " - Round " + n;
 }
 
 function prepareTurnField(turn) {
@@ -386,8 +403,14 @@ function prepareTurnField(turn) {
 }
 
 function renderRound() {
+  renderRoundPanel();
+  headerRound.textContent = game.phase === "lobby" ? "" : roundTitle.textContent;
+}
+
+function renderRoundPanel() {
   const started = game.phase !== "lobby";
   gameNotStarted.classList.toggle("hidden", started);
+  gameLayout.classList.toggle("hidden", !started);
   roundPanel.classList.toggle("hidden", !started);
   if (!started) return;
   if (!autoSwitched) { autoSwitched = true; selectTab("game"); }
@@ -612,7 +635,6 @@ function renderLegend() {
 birdsBtn.addEventListener("click", () => {
   showBirds = !showBirds;
   birdsBtn.setAttribute("aria-pressed", String(showBirds));
-  birdsBtn.textContent = showBirds ? "Hide birds" : "Show birds";
   applyBirds();
   send({ type: "gmShowBirds", show: showBirds });
 });
@@ -861,8 +883,7 @@ const handlers = {
   showBirds(m) {
     showBirds = m.show;
     birdsBtn.setAttribute("aria-pressed", String(showBirds));
-    birdsBtn.textContent = showBirds ? "Hide birds" : "Show birds";
-    applyBirds();
+      applyBirds();
   },
   gmMoves(m) { renderMoves(m.households || []); },
   gmMove(m) {
