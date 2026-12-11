@@ -10,6 +10,12 @@ Class {
 }
 
 { #category : 'as yet unclassified' }
+PCGameServer class >> image: aFileName [
+	^ ((IceRepository registry detect: [ :r | r name = 'PlanetC' ]) location / 'images' / aFileName)
+		binaryReadStreamDo: [ :stream | stream upToEnd ]
+]
+
+{ #category : 'as yet unclassified' }
 PCGameServer class >> web: aFileName [
 	^ ((IceRepository registry detect: [ :r | r name = 'PlanetC' ]) location / 'web' / aFileName) contents
 ]
@@ -271,9 +277,9 @@ PCGameServer >> startOn: aPortNumber [
 		response headers at: 'Cache-Control' put: 'no-store'.
 		response ].
 	dispatcher map: '/icons/bird.png' to: [ :request :response |
-		response entity: (ZnEntity with: (PCModel folder / 'images' / 'bird.png') binaryContents type: (ZnMimeType fromString: 'image/png')) ].
+		response entity: (ZnEntity with: (self class image: 'bird.png') type: (ZnMimeType fromString: 'image/png')) ].
 	dispatcher map: '/icons/poussin.png' to: [ :request :response |
-		response entity: (ZnEntity with: (PCModel folder / 'images' / 'poussin.png') binaryContents type: (ZnMimeType fromString: 'image/png')) ].
+		response entity: (ZnEntity with: (self class image: 'poussin.png') type: (ZnMimeType fromString: 'image/png')) ].
 
 	server := self startZincFrom: aPortNumber.
 	self log: 'Started a server at localhost:' , server port printString.
