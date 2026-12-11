@@ -10,12 +10,6 @@ Class {
 	#package : 'PlanetC-Model'
 }
 
-{ #category : 'helper methods' }
-PCHousehold >> activeHarvesters [
-	^ harvesters select: [ :h | h cell isNotNil ]
-
-]
-
 { #category : 'initialization' }
 PCHousehold >> addHarvester: aHarvester [
 	harvesters add: aHarvester

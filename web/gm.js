@@ -647,7 +647,7 @@ function renderMoves(households) {
         option.textContent = "H" + (k + 1) + ": cell " + cellName(c);
         select.appendChild(option);
       }
-      select.value = cellId == null ? "" : String(cellId);
+        select.value = cellId === 0 ? "" : String(cellId);
       row.appendChild(select);
       return select;
     });
@@ -656,7 +656,7 @@ function renderMoves(households) {
     save.textContent = "Save";
     save.addEventListener("click", () => {
       send({ type: "gmMove", household: h.index,
-             harvesterCells: selects.map(s => s.value === "" ? null : Number(s.value)) });
+            harvesterCells: selects.filter(s => s.value !== "").map(s => Number(s.value)) });
     });
     row.appendChild(save);
     movesList.appendChild(row);
