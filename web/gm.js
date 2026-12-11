@@ -117,11 +117,6 @@ function renderPlayers(players, roles = [], phase = "lobby") {
       li.appendChild(role);
     }
 
-    const status = document.createElement("span");
-    status.className = "player-status";
-    status.textContent = p.connected ? "online" : "offline";
-    li.appendChild(status);
-
     playerList.appendChild(li);
   });
 
@@ -235,6 +230,7 @@ let currentTab = "game";
 
 function selectTab(name) {
   currentTab = name;
+  if (!PROJECTION) send({ type: "gmShowTab", tab: name });
   Object.keys(tabs).forEach(key => {
     tabs[key].setAttribute("aria-selected", String(key === name));
     panels[key].classList.toggle("hidden", key !== name);
@@ -280,7 +276,6 @@ shareChartsBtn.addEventListener("click", () => {
 
 const resultsEmpty = byId("resultsEmpty");
 const resultsWrap = byId("resultsWrap");
-const resultsSummary = byId("resultsSummary");
 const resultsTable = byId("resultsTable");
 
 function renderResults(families, rounds) {
@@ -322,9 +317,6 @@ function renderResults(families, rounds) {
         .forEach(value => { member.insertCell().textContent = value; });
     });
   });
-  const leaders = sorted.filter(f => f.total === best).map(f => f.name);
-  resultsSummary.textContent = "After " + played + (played === 1 ? " round" : " rounds") + ": "
-    + (best > 0 ? leaders.join(", ") + (leaders.length > 1 ? " lead with " : " leads with ") + best : "no harvest yet");
 }
 
 
@@ -639,9 +631,11 @@ function closeQrOverlay() {
 }
 
 byId("qrCloseBtn").addEventListener("click", closeQrOverlay);
+byId("qrCloseX").addEventListener("click", closeQrOverlay);
+byId("qrOverlay").addEventListener("click", e => { if (e.target === byId("qrOverlay")) closeQrOverlay(); });
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !PROJECTION && !byId("qrOverlay").classList.contains("hidden")) closeQrOverlay();
+  if (e.key === "Escape" && !byId("qrOverlay").classList.contains("hidden")) closeQrOverlay();
 });
 
 movesBtn.addEventListener("click", () => {
@@ -743,6 +737,7 @@ const handlers = {
     showAddressChoices(m.addresses, m.port);
     send({ type: "gmPlayers" });
     send({ type: "gmGrid" });
+    if (!PROJECTION) send({ type: "gmShowTab", tab: currentTab });
     clearInterval(heartbeat);
     heartbeat = setInterval(() => send({ type: "gmPlayers" }), PLAYERS_REFRESH_MS);
     renderRound();
@@ -891,6 +886,7 @@ const handlers = {
       applyBirds();
   },
   showQr(m) { showQrOverlay(m.show); },
+  showTab(m) { if (PROJECTION && tabs[m.tab]) selectTab(m.tab); },
   gmMoves(m) { renderMoves(m.households || []); },
   gmMove(m) {
     if (m.result !== "ok") showAlert("Harvesters can only be changed after the households turn, before the round is resolved.");

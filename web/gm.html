@@ -53,9 +53,9 @@
   </nav>
   <div id="qrOverlay" class="hidden" role="dialog" aria-label="QR code to join the game">
     <div id="qrOverlayBox">
+      <button type="button" id="qrCloseX" aria-label="Close">&times;</button>
       <div id="qrOverlayCode"></div>
       <p id="qrOverlayUrl"></p>
-      <p id="qrOverlayHint">Scan the code or type the address, then enter your name.</p>
       <button type="button" id="qrCloseBtn">Close</button>
     </div>
   </div>
@@ -65,14 +65,12 @@
       <div id="gameLayout">
         <aside id="gameControls">
           <div id="startCard" class="card">
-            <h3 class="card-title">Start</h3>
             <div id="startPanel">
               <button type="button" id="startBtn" disabled>Start the game</button>
               <p id="startHint"></p>
             </div>
           </div>
           <div id="roundPanel" class="card hidden">
-            <h3 class="card-title">Now</h3>
             <p id="roundTitle"></p>
             <p id="roundPhase"></p>
             <div id="roundSetup" class="hidden">
@@ -88,10 +86,9 @@
             </div>
           </div>
           <div id="toolsCard" class="card">
-            <h3 class="card-title">Tools</h3>
             <div id="toolButtons">
               <button type="button" id="birdsBtn" aria-pressed="false"><span>Park manager view</span><i class="switch"></i></button>
-              <button type="button" id="movesBtn" class="hidden">Modify harvesters</button>
+              <button type="button" id="movesBtn" class="gm-control hidden">Modify harvesters</button>
             </div>
           </div>
         </aside>
@@ -128,7 +125,7 @@
             <span><i class="bird"></i>Adult bird</span>
             <span><i class="chick"></i>Newborn</span>
           </div>
-          <div id="movesPanel" class="hidden">
+          <div id="movesPanel" class="gm-control hidden">
             <h3>Harvesters of each family</h3>
             <p>Change where the harvesters of a family go this round, then click Save. Players see the change on the grid.</p>
             <div id="movesList"></div>
@@ -148,9 +145,7 @@
       <h2>Family results</h2>
       <p id="resultsEmpty">Results appear at the end of each round.</p>
       <div id="resultsWrap" class="hidden">
-        <p id="resultsSummary"></p>
         <div id="resultsScroll"><table id="resultsTable"></table></div>
-        <p id="resultsNote">Gain = biomass collected by the family harvesters in the round.</p>
       </div>
       <div id="rangerResults"></div>
     </section>

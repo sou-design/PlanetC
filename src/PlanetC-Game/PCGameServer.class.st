@@ -134,7 +134,7 @@ PCGameServer >> handleGameMasterRequest: aDictionary from: aClient [
 			at: 'port' put: self portNumber;
 			yourself) ].
 
-	((self isProjection: aClient) and: [ #( 'gmPlayers' 'gmGrid' ) includes: type ])
+		(self isProjection: aClient)
 		ifFalse: [ (aClient role = PCGameMasterRole and: [ aClient name = '[GM]' ]) ifFalse: [ ^ self ] ].
 	players := self players.
 	canStart := self canStart.

@@ -19,28 +19,28 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 #gmConnection.replaced { color: #b36b00 }
 #gmSignOut { padding: .4rem .8rem; cursor: pointer }
 #qrBtn { padding: .4rem .8rem; cursor: pointer; border: 1px solid #1b7f3b; border-radius: 6px; background: #fff; color: #1b7f3b; font-weight: 600 }
-#qrOverlay { position: fixed; inset: 0; z-index: 100; background: rgba(255,255,255,.97); display: flex; align-items: center; justify-content: center }
-#qrOverlayBox { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center }
-#qrOverlayCode { width: min(70vh, 80vw); aspect-ratio: 1 }
+#qrOverlay { position: fixed; inset: 0; z-index: 100; background: rgba(20,24,20,.45); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center }
+#qrOverlayBox { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center;
+                background: #fff; border-radius: 16px; padding: 2rem 3rem; box-shadow: 0 12px 48px rgba(0,0,0,.35) }
+#qrCloseX { position: absolute; top: .5rem; right: .75rem; border: 0; background: none; font-size: 2rem; line-height: 1; color: #555; cursor: pointer }
+#qrOverlayCode { width: min(62vh, 75vw); aspect-ratio: 1 }
 #qrOverlayCode svg { width: 100%; height: 100% }
 #qrOverlayUrl { margin: 0; font-size: 2.2rem; font-weight: 600; font-family: ui-monospace, monospace; overflow-wrap: anywhere }
-#qrOverlayHint { margin: 0; font-size: 1.2rem; color: #555 }
 #qrCloseBtn { padding: .6rem 1.4rem; font-size: 1rem; cursor: pointer; border: 1px solid #999; border-radius: 8px; background: #fff }
 #gmMain { padding: 1.2rem }
 #panelResults { max-width: 900px }
 #gmMain h2 { font-size: 1.1rem; margin: 0 0 .25rem }
 #playerSummary { color: #666; font-size: .9rem; margin: 0 0 .75rem }
 #playerList { list-style: none; margin: 0; padding: 0 }
-#playerList li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem 0;
+#playerList li { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .7rem 0; font-size: 1.05rem;
                  border-bottom: 1px solid #eee }
 #playerList li:last-child { border-bottom: none }
 .player-dot { width: .6rem; height: .6rem; border-radius: 50%; background: #bbb; flex: none }
 .player-dot.connected { background: #1b9e4b }
 .player-name { flex: 1; overflow-wrap: anywhere }
-.player-role { font-size: .8rem; color: #555; background: #eee; border-radius: 4px; padding: .1rem .4rem }
-.player-status { font-size: .8rem; color: #888 }
+.player-role { font-size: .9rem; color: #444; background: #eee; border-radius: 4px; padding: .2rem .5rem }
 #playerEmpty { color: #888; font-style: italic }
-.player-role-select { font-size: .85rem; padding: .2rem .4rem }
+.player-role-select { font-size: .95rem; padding: .35rem .5rem; min-width: 10rem }
 
 #joinTitle { text-align: center; margin: 0 0 1rem }
 #joinPanel { display: flex; flex-direction: column; gap: 1rem; align-items: center }
@@ -50,6 +50,7 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 #joinUrlText { font-size: 1.3rem; font-weight: 600; overflow-wrap: anywhere; margin: 0 }
 #joinUrlInput, #joinAddressSelect { padding: .4rem .6rem; font-size: .9rem; font-family: monospace }
 #joinHint { font-size: .85rem; color: #666; margin: 0 }
+#joinHint:not(.warning) { display: none }
 #joinHint.warning { color: #b36b00 }
 
 #startPanel { display: flex; flex-direction: column; gap: .5rem }
@@ -68,7 +69,7 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 #gmAlert { background: #fdecea; color: #8a1c14; border: 1px solid #f5c2bd; border-radius: 6px;
            padding: .6rem .8rem; margin: 0 0 1rem; white-space: pre-wrap }
 
-#resultsEmpty, #resultsNote, #chartsEmpty { color: #666; font-size: .9rem }
+#resultsEmpty, #chartsEmpty { color: #666; font-size: .9rem }
 #chartsWrap { position: relative }
 #chartsShare { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: .75rem }
 #gmCharts .pc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
@@ -77,7 +78,6 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 #shareChartsBtn { padding: .55rem 1rem; border: 0; border-radius: 6px; background: #1b7f3b; color: #fff; font-size: .95rem; cursor: pointer }
 #shareChartsBtn:disabled { opacity: .6; cursor: default }
 #shareChartsHint { color: #666; font-size: .85rem }
-#resultsSummary { margin: 0 0 .5rem; font-weight: 600 }
 #resultsScroll { overflow-x: auto; background: #fff; border: 1px solid #ddd; border-radius: 6px }
 #resultsTable { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums }
 #resultsTable th, #resultsTable td { padding: .5rem .7rem; border-bottom: 1px solid #eee; text-align: right; white-space: nowrap }
@@ -90,10 +90,10 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color
 #resultsTable tr.member td { color: #666; font-size: .85rem; padding-top: .3rem; padding-bottom: .3rem }
 #resultsTable tr.member td:nth-child(2) { padding-left: 1.6rem }
 
-body:not(.projection) { background: #f4f4f2; min-height: 100vh }
+body { background: #f4f4f2; min-height: 100vh }
 .card { background: #fff; border: 1px solid #e0e0dc; border-radius: 10px; padding: 1rem }
 .card-title { margin: 0 0 .6rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: #77756f }
-#gameLayout { display: grid; grid-template-columns: 270px minmax(0, 1fr) 290px; gap: 1.2rem; align-items: start }
+#gameLayout { display: grid; grid-template-columns: 260px minmax(0, 1fr) 380px; gap: 1.2rem; align-items: start }
 #gameControls, #gameSide { display: flex; flex-direction: column; gap: 1rem }
 @media (max-width: 1100px) { #gameLayout { grid-template-columns: 1fr } }
 #roundTitle { font-size: 1.2rem; font-weight: 600; margin: 0 0 .25rem }
@@ -168,55 +168,3 @@ body:not(.projection) { background: #f4f4f2; min-height: 100vh }
 #rangerResults table { border-collapse: collapse; width: 100%; background: #fff }
 #rangerResults th, #rangerResults td { padding: .5rem .7rem; border-bottom: 1px solid #eee; text-align: right }
 #rangerResults th:first-child, #rangerResults td:first-child { text-align: left }
-
-.projection #gmSignOut, .projection #qrBtn, .projection #qrCloseBtn, .projection #roundSetup, .projection #startPanel,
-.projection #birdsBtn, .projection #movesBtn, .projection #movesPanel, .projection #chartsShare,
-.projection #joinAddressLabel, .projection #joinAddressSelect, .projection label[for=joinUrlInput],
-.projection #joinUrlInput, .projection .player-role-select,
-.projection #playersTitle, .projection #playerSummary, .projection #playerEmpty, .projection #playerList,
-.projection #gmIdentity, .projection #headerRound, .projection #resultsNote,
-.projection #toolsCard, .projection #gameSide, .projection .card-title { display: none }
-.projection .card { background: none; border: none; padding: 0 }
-.projection #gameLayout { display: flex; flex-direction: column; align-items: center; width: 100% }
-.projection #gameControls { width: 100% }
-
-.projection { background: #fff; font-size: 1.25rem }
-.projection #gmDashboard { min-height: 100vh; display: flex; flex-direction: column }
-.projection #gmHeader { position: fixed; top: .5rem; right: .75rem; padding: 0; background: none; border: none; z-index: 2 }
-.projection #gmConnection { font-size: .8rem }
-.projection #gmTabs { justify-content: center; border-bottom: none; opacity: .45; transition: opacity .2s }
-.projection #gmTabs:hover { opacity: 1 }
-.projection #gmTabs button { font-size: .9rem; padding: .5rem .9rem }
-.projection #gmMain { flex: 1; max-width: none; width: 100%; box-sizing: border-box; padding: .5rem 2rem 1.5rem;
-                      display: flex; flex-direction: column; align-items: center }
-.projection #gmMain h2 { font-size: 2rem; text-align: center; margin: .5rem 0 1rem }
-
-.projection #roundPanel { background: none; border: none; padding: 0; margin: 0 0 .75rem; text-align: center }
-.projection #roundTitle { font-size: 2.4rem; margin: 0 }
-.projection #roundPhase { font-size: 1.5rem; color: #444; margin: .25rem 0 0 }
-.projection #roundPhase .time { display: inline-block; margin-left: .5rem; padding: .1rem .7rem; border-radius: 8px;
-                                background: #1b7f3b; color: #fff; font-size: 1.8rem }
-
-.projection #joinTitle { font-size: 2.8rem }
-.projection #startCard { display: none }
-.projection #joinPanel { flex-direction: column; gap: 1.25rem; padding: 2rem 3rem; border-radius: 16px;
-                         box-shadow: 0 4px 24px rgba(0,0,0,.08); margin: 0 }
-.projection #joinQr { width: min(52vh, 60vw) }
-.projection #joinInfo { width: auto; align-items: center; text-align: center; min-width: 0 }
-.projection #joinUrlText { font-size: 2.6rem; font-family: ui-monospace, monospace; letter-spacing: .02em }
-.projection #joinHint { font-size: 1.3rem; max-width: 40rem }
-
-.projection #panelGame { width: 100%; display: flex; flex-direction: column; align-items: center }
-.projection #gamePanel { width: 100%; margin: 0; display: flex; flex-direction: column; align-items: center }
-.projection .board { grid-template-columns: 2.2em 1fr; max-width: none; margin: 0 auto; padding-right: 2.2em;
-                     width: min(94vw, calc((100vh - 12rem) * 1.25)) }
-.projection .board-cols span, .projection .board-rows span { font-size: 1.4rem; color: #333 }
-.projection #gmGrid { border-width: 2px; border-radius: 10px; box-shadow: 0 4px 24px rgba(0,0,0,.08) }
-.projection #gmGrid .cell.protected-shared { outline-width: 6px; outline-offset: -6px }
-
-.projection #panelResults, .projection #panelCharts { width: 100%; max-width: 1200px }
-.projection #resultsSummary { text-align: center; font-size: 1.4rem }
-.projection #resultsTable th, .projection #resultsTable td,
-.projection #rangerResults th, .projection #rangerResults td { padding: .7rem 1rem; font-size: 1.3rem }
-.projection #resultsTable tr.member td { font-size: 1.1rem }
-.projection #resultsEmpty, .projection #chartsEmpty { text-align: center; font-size: 1.4rem }
