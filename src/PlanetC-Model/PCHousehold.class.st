@@ -1,18 +1,24 @@
 Class {
 	#name : 'PCHousehold',
-	#superclass : 'CMAgentGroup',
+	#superclass : 'CMAgent',
 	#instVars : [
 		'tile',
-		'gains'
+		'gains',
+		'harvesters'
 	],
 	#category : 'PlanetC-Model',
 	#package : 'PlanetC-Model'
 }
 
 { #category : 'helper methods' }
-PCHousehold >> activeHarvesters [ 
-	^ children select: [ :h | h cell isNotNil ]
+PCHousehold >> activeHarvesters [
+	^ harvesters select: [ :h | h cell isNotNil ]
 
+]
+
+{ #category : 'initialization' }
+PCHousehold >> addHarvester: aHarvester [
+	harvesters add: aHarvester
 ]
 
 { #category : 'initialization' }
@@ -22,48 +28,43 @@ PCHousehold >> gains [
 
 { #category : 'initialization' }
 PCHousehold >> harvesters [
-	^ children asArray
+	^ harvesters asArray
 ]
 
 { #category : 'initialization' }
 PCHousehold >> initialize [
 	super initialize.
-	gains := OrderedCollection new
+	gains := OrderedCollection new.
+	harvesters := OrderedCollection new
 ]
 
 { #category : 'removing' }
 PCHousehold >> leaveHarvesters [
-	self activeHarvesters do: [ :harvester | harvester leave ]
+	harvesters do: [ :harvester | harvester leave ]
 ]
 
 { #category : 'moving' }
 PCHousehold >> moveHarvestersTo: cellsArray [
-	| count |
-	count := cellsArray size min: children size.
-	1 to: count do: [ :i |
-		| harvester cellId |
-		harvester := children at: i.
-		cellId := cellsArray at: i.
-		cellId
-			ifNil: [ harvester cell ifNotNil: [ harvester leave ] ]
-			ifNotNil: [ harvester moveTo: (self cormasModel cells at: cellId) ] ]
+	harvesters do: [ :harvester | harvester leave ].
+	1 to: (cellsArray size min: harvesters size) do: [ :i |
+		(harvesters at: i) moveTo: (self cormasModel cells at: (cellsArray at: i)) ]
 ]
 
 { #category : 'initialization' }
 PCHousehold >> recordGain [
-	children do: [ :harvester | harvester recordGain ].
-	gains add: (children inject: 0 into: [ :sum :harvester | sum + harvester collectedBiomass ])
+	harvesters do: [ :harvester | harvester recordGain ].
+	gains add: (harvesters inject: 0 into: [ :sum :harvester | sum + harvester collectedBiomass ])
 ]
 
 { #category : 'initialization' }
-PCHousehold >> resetHarvest [ 
-	children do: [ :harvester | harvester resetHarvest ]
+PCHousehold >> resetHarvest [
+	harvesters do: [ :harvester | harvester resetHarvest ]
 
 ]
 
 { #category : 'accessing' }
 PCHousehold >> stock [
-	^ self totalGain - (gains size * children size)
+	^ self totalGain - (gains size * harvesters size)
 ]
 
 { #category : 'accessing' }

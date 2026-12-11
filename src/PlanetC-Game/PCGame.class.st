@@ -95,8 +95,10 @@ PCGame >> broadcastMoves [
 			Dictionary new
 				at: 'index' put: index;
 				at: 'name' put: (server nameFor: household);
-				at: 'cells' put: (household children asArray collect: [ :harvester |
-					harvester cell ifNotNil: [ :cell | model cells indexOf: cell ] ]);
+				at: 'cells' put: (household harvesters collect: [ :harvester |
+					harvester isSituated
+						ifTrue: [ model cells indexOf: harvester cell ]
+						ifFalse: [ 0 ] ]);
 				yourself ]);
 		yourself.
 	(server clients select: [ :c | c role = PCGameMasterRole ])

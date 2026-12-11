@@ -120,7 +120,7 @@ PCModel >> initializeHouseholds [
 			| harvester |
 			harvester := self newEntity: PCHarvester.
 			harvester household: household.
-			household addChild: harvester ] ]
+			household addHarvester: harvester ] ]
 ]
 
 { #category : 'initialization' }

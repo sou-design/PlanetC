@@ -836,7 +836,7 @@ function sendAction(allowed, notAllowedText, payload) {
 
 sendBtn.addEventListener("click", () => sendAction(canMoveHarvesters(),
   "You can only move harvesters during the Household turn",
-  { type: "move", harvesterCells: harvesterPlacement.slice() }));
+      { type: "move", harvesterCells: harvesterPlacement.filter(c => c != null) }));
 
 protectBtn.addEventListener("click", () => sendAction(canProtectZones(),
   "You can only protect zones during the Ranger turn",

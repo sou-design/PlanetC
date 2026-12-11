@@ -61,26 +61,22 @@ PCCell >> biomassToApply [
 
 { #category : 'harvest' }
 PCCell >> collectHarvest [
-	| harvesters shuffled |
+	| harvesters |
 	harvesters := self occupantsOfClass: PCHarvester.
 	harvesters isEmpty ifTrue: [ ^ self ].
-
+	self isEmpty ifTrue: [ ^ self ].
 	harvesters size = 1 ifTrue: [
-		self isEmpty ifTrue: [ ^ self ].
 		self hasEnoughBiomass
-			ifTrue:  [ harvesters first collect: 2 ]
+			ifTrue: [ harvesters first collect: 2 ]
 			ifFalse: [ harvesters first collect: 1 ].
 		^ self ].
-
-	self isEmpty ifTrue: [ ^ self ].
-	shuffled := harvesters shuffled.
 	self isFull
 		ifTrue: [
-			(shuffled at: 1) collect: 2.
-			(shuffled at: 2) collect: 1.
+			(harvesters at: 1) collect: 2.
+			(harvesters at: 2) collect: 1.
 			biomassToApply := (harvesters size = 2 ifTrue: [ 1 ] ifFalse: [ 0 ]) ]
 		ifFalse: [
-			shuffled first collect: biomassLevel.
+			harvesters first collect: biomassLevel.
 			biomassToApply := 0 ]
 ]
 
